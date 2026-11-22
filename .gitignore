@@ -140,3 +140,6 @@ static/img/upload_ratio/*
 !static/img/data/230px-Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg
 # Gradle build cache của ví dụ Android NCNN (vendored)
 utils/deploy/NCNN/Android/.gradle/
+
+# Script kiểm cục bộ (repo không có bộ test chính thức)
+tests_local/

@@ -56,6 +56,8 @@ CORS(app)
 
 app.secret_key = os.getenv("SECRET_KEY")
 app.config['SECRET_KEY'] = os.getenv("SECRET_KEY")
+# Giới hạn kích thước request (ảnh X-quang upload): ảnh quá lớn làm tốn RAM khi giải mã và giữ khoá suy luận lâu.
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['JSON_AS_ASCII'] = False
 app.config['SESSION_TYPE'] = 'filesystem'
 
