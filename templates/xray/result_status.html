@@ -1,8 +1,28 @@
 {# Trạng thái kết quả nhận diện, do XrayController truyền vào qua biến result_status.
-   'detected' -> danh sách bệnh hiển thị bên dưới, không cần thông báo thêm. #}
+   'detected' -> danh sách bệnh hiển thị bên dưới; nếu có bước sàng lọc thì thêm một dòng P(Finding).
+   'screened_normal' -> EfficientNet-B2 kết luận No finding, ảnh không đi vào bộ khoanh vùng.
+   'flagged_no_box' -> B2 nghi có bất thường nhưng bộ khoanh vùng không có vùng nào vượt ngưỡng.
+   screen_prob chỉ có khi bật bước sàng lọc (XRAY_SCREENER=on). #}
+{% set p_text = ('%.1f'|format(screen_prob * 100))|replace('.', ',') ~ '%' if screen_prob is defined and screen_prob is not none else '' %}
+{% set th_text = ('%.1f'|format(screen_threshold * 100))|replace('.', ',') ~ '%' if screen_threshold is defined and screen_threshold is not none else '' %}
 {% if result_status == 'normal' %}
 <div class="alert alert-success w-100 mt-3 mb-2">
-    <p class="mb-0">Không phát hiện bất thường: không có vùng nào có độ tin cậy vượt ngưỡng {{ conf_thres }}.</p>
+    <p class="mb-0">Không phát hiện bất thường: không có vùng nào có độ tin cậy vượt ngưỡng {{ (conf_thres|string)|replace('.', ',') }}.</p>
+</div>
+{% elif result_status == 'screened_normal' %}
+<div class="alert alert-success w-100 mt-3 mb-2">
+    <p class="mb-0">Không phát hiện bất thường: bộ sàng lọc EfficientNet-B2 cho xác suất có bất thường {{ p_text }},
+        không vượt ngưỡng {{ th_text }}, nên ảnh không được đưa sang bước khoanh vùng. Thanh trượt ngưỡng chỉ áp dụng
+        cho bước khoanh vùng nên không đổi kết luận này.</p>
+</div>
+{% elif result_status == 'flagged_no_box' %}
+<div class="alert alert-warning w-100 mt-3 mb-2">
+    <p class="mb-0">Bộ sàng lọc nghi có bất thường (xác suất {{ p_text }}), nhưng không có vùng nào có độ tin cậy vượt
+        ngưỡng {{ (conf_thres|string)|replace('.', ',') }}. Hãy hạ ngưỡng hoặc để bác sĩ xem lại ảnh.</p>
+</div>
+{% elif result_status == 'detected' and p_text %}
+<div class="alert alert-light w-100 mt-3 mb-2">
+    <p class="mb-0">Bộ sàng lọc EfficientNet-B2: xác suất có bất thường {{ p_text }}.</p>
 </div>
 {% elif result_status == 'error' %}
 <div class="alert alert-warning w-100 mt-3 mb-2">

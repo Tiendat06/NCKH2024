@@ -18,7 +18,7 @@ Paths inside the routing engine are relative to `../swt-xray-knowledge-base/`. S
 
 ## What this is
 
-A Flask monolith for chest X-ray abnormality detection: a custom-trained YOLOv6 model (14 VinBigData classes) plus torchxrayvision segmentation (cardio-thoracic ratio, organ contours), wrapped in a clinic workflow — staff accounts, patients, medical records, and real-time doctor↔patient chat. UI strings and many code comments are Vietnamese.
+A Flask monolith for chest X-ray abnormality detection: an EfficientNet-B2 screener (Finding / No finding) followed by a YOLO26-S detector (14 VinBigData classes; the original YOLOv6-S checkpoint is kept as a fallback) plus torchxrayvision segmentation (cardio-thoracic ratio, organ contours), wrapped in a clinic workflow — staff accounts, patients, medical records, and real-time doctor↔patient chat. UI strings and many code comments are Vietnamese.
 
 The repo is a fork of the upstream YOLOv6 project with the web app layered on top. `yolov6/`, `configs/`, `hubconf.py`, `utils/deploy/`, `utils/tools/`, `utils/docs/` and the notebooks are vendored upstream code — leave them alone unless the task is about the model itself. The web app is everything else.
 
@@ -34,25 +34,32 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements-dev.txt    # optional: YOLOv6 train/eval/export tools
 # Reproducible install (all transitive versions pinned): uv pip sync requirements-lock-windows.txt
 # (Docker/Linux: requirements-lock-linux.txt; regenerate both with uv pip compile when requirements.txt changes)
+# Linux, CPU only (the Linux lock pins the CUDA build of torch, ~2.5 GB of unused nvidia wheels):
+#   uv venv --python 3.8 .venv
+#   uv pip install --python .venv/bin/python "torch==2.4.1+cpu" "torchvision==0.19.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+#   uv pip install --python .venv/bin/python -r requirements.txt
+# Do not also install the standalone `thop` package: ultralytics-thop provides the same `thop` module.
 
 # Run (Flask + SocketIO on http://127.0.0.1:5000)
 python __init__.py
 ```
 
-- Run from the repo root: imports (`routes`, `events`, `app.*`, `database`, `my_yolov6`) and the `static/img/...` output paths are all relative to it.
+- Run from the repo root: imports (`routes`, `events`, `app.*`, `database`, `my_yolov6`, `my_yolo26`, `my_screener`) and the `static/img/...` output paths are all relative to it.
 - The entry point is the root `__init__.py`, not `flask run` — it must go through `socketio.run(app, debug=True)` for chat to work.
-- `requirements.txt` targets Python 3.8 and pins every runtime import (Flask 2.2.2, torch 2.4.1, torchxrayvision 1.5.5, ...); keep it in sync with `.venv` when adding a package.
+- `requirements.txt` targets Python 3.8 and pins every runtime import (Flask 2.2.2, torch 2.4.1, torchxrayvision 1.5.5, ultralytics 8.4.216, ...); keep it in sync with `.venv` when adding a package.
 - The `Dockerfile` and the `app` service in `docker-compose.yml` are fully commented out; the app runs on the host.
-- There is no test suite, linter config, or CI. `.pre-commit-config.yaml` only runs whitespace/EOF/YAML/large-file hooks.
+- There is no test suite, linter config, or CI (ad-hoc checks for the X-ray cascade live in the gitignored `tests_local/`). `.pre-commit-config.yaml` only runs whitespace/EOF/YAML/large-file hooks.
 
 ### Required local setup
 
-- `.env` (gitignored; an older `app/.env` is still in pushed git history — TD-003): `MONGO_URI`, `DATABASE_NAME`, `SECRET_KEY`, `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TLS`, `MAIL_SSL`.
+- `.env` (gitignored; an older `app/.env` is still in pushed git history — TD-003): `MONGO_URI`, `DATABASE_NAME`, `SECRET_KEY`, `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TLS` (`MAIL_SSL` may be present but no code reads it).
 - `routes/apis/client_secret.json` (gitignored) — Google OAuth client secrets, loaded by `routes/log.py`. The redirect URI is hardcoded to `http://127.0.0.1:5000/callback`.
 - Redis host is hardcoded to `host.docker.internal:6379` in `events/chat.py`.
 - MongoDB and Redis must be up before the app starts; there is no retry logic.
 - `database/data/test.*.json` are exports of the `account`, `body_target`, `disease`, `medical_record`, `patient`, `role`, `user` collections for seeding a fresh database (`mongoimport --jsonArray --drop`). `body_target_id` values are the PSPNet target indices `"0"`–`"13"`: the UI posts them back and the controller uses them as mask indices.
-- Model weights live in `app/controllers/weights/best_ckpt.pt` with class names in `app/controllers/data/vinbigdata.yaml`. Inference runs on CPU.
+- Model weights live in `app/controllers/weights/`: `efficientnet_b2.pt` (screener), `yolo26s_best.pt` (default detector), `best_ckpt.pt` (YOLOv6 fallback); class names in `app/controllers/data/vinbigdata.yaml`. Inference runs on CPU.
+- Uploads are capped at 16 MB (`MAX_CONTENT_LENGTH` in `__init__.py`).
+- Optional `.env` keys for the X-ray cascade (defaults in `XrayController.xray_config()`): `XRAY_DETECTOR=yolo26|yolov6`, `XRAY_SCREENER=on|off`, `XRAY_SCREEN_THRESHOLD=0.5`, `XRAY_CONF=0.3`.
 
 ## Architecture
 
@@ -67,7 +74,7 @@ routes/<domain>.py  (Blueprint, URL only)
   → database/__init__.py  DataBaseUtils       MongoClient wrapper, .get_collection(name)
 ```
 
-Blueprints are registered in `routes/__init__.py`. A new endpoint needs a route function there that instantiates the controller per request (`return XController().method()`). `XrayController()` is created per request, but the models are process-wide singletons: `get_yolov6()` (XrayController.py) and `get_pspnet()` (BodyTarget.py) load YOLOv6 and one PSPNet on first use and reuse them afterwards.
+Blueprints are registered in `routes/__init__.py`. A new endpoint needs a route function there that instantiates the controller per request (`return XController().method()`). `XrayController()` is created per request, but the models are process-wide singletons: `get_detector()` / `get_screener()` (XrayController.py) and `get_pspnet()` (BodyTarget.py) load the detector, the B2 screener and one PSPNet on first use and reuse them afterwards.
 
 `routes/error.py` registers a catch-all `app_errorhandler(Exception)`, so any unhandled exception renders `templates/error/error.html` instead of a traceback — check the console output when debugging.
 
@@ -95,7 +102,7 @@ Known quirks to be aware of rather than copy:
 
 ### X-ray pipeline
 
-`my_yolov6.py` wraps the vendored `yolov6/` package; `infer()` returns the annotated frame plus detection count, labels, confidences, Vietnamese/English disease names and colors. `XrayController.load_data` (`/xray`) saves the upload under `static/img/`, runs inference at `conf_thres=0.3`, writes a resized copy to `static/img/data/`, uploads the annotated image to Cloudinary, and stashes the paths in the session. `/xray/ajax/changeRange` re-runs inference on the session's saved file with a new confidence threshold — it depends on that session state. The body-target, ratio and contour endpoints use torchxrayvision's PSPNet and write to `static/img/{body_target,new_body_target,ratio,upload_ratio,contours,upload_contours}/`; those folders and `static/img/data/` are gitignored (kept with `.gitkeep`; the 4 images referenced by `database/data/test.medical_record.json` stay tracked). The raw upload that `/xray` saves to `static/img/<filename>` is not ignored and shows up as untracked.
+`my_screener.py` (EfficientNet-B2) returns P(Finding); `my_yolo26.py` (YOLO26 via `ultralytics`, no NMS) and `my_yolov6.py` (vendored `yolov6/`, fallback) share one `infer()` contract returning the annotated frame plus detection count, labels, confidences, Vietnamese/English disease names and colors. `XrayController.load_data` (`/xray`) saves the upload under `static/img/`, screens it (P(Finding) ≤ 0.5 → `result_status='screened_normal'`, no detection), otherwise runs the detector at `XRAY_CONF` (0.3) → `detected` or `flagged_no_box`, writes a resized copy to `static/img/data/`, uploads the annotated image to Cloudinary, and stashes the paths in the session. `/xray/ajax/changeRange` re-runs only the detector on the session's saved file with a new confidence threshold, reusing the session's screening decision (`screen_prob`, `screen_pass`) — it depends on that session state. Local verification scripts live in `tests_local/` (gitignored). The body-target, ratio and contour endpoints use torchxrayvision's PSPNet and write to `static/img/{body_target,new_body_target,ratio,upload_ratio,contours,upload_contours}/`; those folders and `static/img/data/` are gitignored (kept with `.gitkeep`; the 4 images referenced by `database/data/test.medical_record.json` stay tracked). The raw upload that `/xray` saves to `static/img/<filename>` is not ignored and shows up as untracked.
 
 ### Chat
 

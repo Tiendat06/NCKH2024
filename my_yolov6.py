@@ -1,4 +1,5 @@
 import random
+import threading
 import torch
 import numpy as np
 import math
@@ -8,6 +9,11 @@ from yolov6.utils.events import load_yaml
 from yolov6.layers.common import DetectBackend
 from yolov6.data.data_augment import letterbox
 from yolov6.utils.nms import non_max_suppression
+
+# Tên tiếng Việt của 14 lớp, cùng thứ tự với app/controllers/data/vinbigdata.yaml (dùng chung với my_yolo26).
+LABELS_VN = ['Phình động mạch chủ', 'Xẹp phổi', 'Vôi hóa', 'Tim to', 'Đông đặc phổi', 'Phổi kẽ', 'Thâm nhiễm', 'Mờ phổi',
+             'Khối u', 'Tổn thương khác', 'Tràn dịch màn phổi', 'Màng phổi dày', 'Tràn khí phế mạc', 'Xơ phổi']
+
 
 class my_yolov6():
     color_global = ''
@@ -38,6 +44,8 @@ class my_yolov6():
 
         # Switch model to deploy status
         self.model_switch(self.model.model, self.img_size)
+        # Một model dùng chung cho mọi request; màu box đi qua biến toàn cục color_global -> suy luận lần lượt.
+        self._lock = threading.Lock()
 
     
     @staticmethod
@@ -112,6 +120,10 @@ class my_yolov6():
         return image, img_src
 
     def infer(self, source, conf_thres=0.25, iou_thres=0.45, classes=None, agnostic_nms=False, max_det=1000):
+        with self._lock:
+            return self._infer(source, conf_thres, iou_thres, classes, agnostic_nms, max_det)
+
+    def _infer(self, source, conf_thres, iou_thres, classes, agnostic_nms, max_det):
         global color_global;
         img, img_src = self.precess_image(source, self.img_size, self.stride, self.half)
         img = img.to(self.device)
@@ -121,8 +133,7 @@ class my_yolov6():
 
         pred_results = self.model(img)
         det = non_max_suppression(pred_results, conf_thres, iou_thres, classes, agnostic_nms, max_det=max_det)[0]
-        labels_vn = ['Phình động mạch chủ', 'Xẹp phổi', 'Vôi hóa', 'Tim to', 'Đông đặc phổi', 'Phổi kẽ', 'Thâm nhiễm', 'Mờ phổi', 'Khối u', 'Tổn thương khác', 'Tràn dịch màn phổi', 'Màng phổi dày', 'Tràn khí phế mạc', 'Xơ phổi']
-        label_mapping = {i: label for i, label in enumerate(labels_vn)}
+        label_mapping = {i: label for i, label in enumerate(LABELS_VN)}
         labels = []  # List to store predicted labels
         percentage = []
         sick_name = []

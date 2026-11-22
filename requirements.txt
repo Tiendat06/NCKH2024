@@ -37,10 +37,11 @@ bcrypt==3.2.2
 cffi==1.15.1
 pycparser==2.21
 
-# --- Deep learning: YOLOv6 detection + torchxrayvision segmentation ---
+# --- Deep learning: EfficientNet-B2 screening + YOLO26 (ultralytics) / YOLOv6 detection + torchxrayvision segmentation ---
 torch==2.4.1
 torchvision==0.19.1
 torchxrayvision==1.5.5
+ultralytics==8.4.216      # YOLO26-S (my_yolo26.py); pulls ultralytics-thop, polars, psutil, nvidia-ml-py
 numpy==1.24.4
 opencv-python==5.0.0.93
 scikit-image==0.21.0
@@ -49,7 +50,8 @@ pillow==10.4.0
 scipy==1.10.1
 PyYAML==6.0.3
 tqdm==4.70.1
-thop==0.1.1.post2209072238
+# thop (FLOPs cho YOLOv6, yolov6/utils/torch_utils.py) do ultralytics-thop cung cap: khong pin rieng goi `thop`
+# vi hai goi cung ghi de thu muc thop/.
 # yolov6/utils/general.py imports pkg_resources; 75.3.x is the last setuptools line for Python 3.8
 # and still ships pkg_resources. Needed explicitly because uv-created venvs do not seed setuptools.
 setuptools==75.3.4
