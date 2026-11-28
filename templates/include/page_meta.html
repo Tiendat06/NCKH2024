@@ -1,0 +1,13 @@
+{#- Tên hiển thị của từng trang dashboard (biến `page` do controller truyền vào).
+    Dùng chung cho <title>, tiêu đề trên navbar và mục đang mở trên sidebar. -#}
+{%- set PAGE_TITLES = {
+    'index': 'Trang chủ',
+    'xray': 'Phân tích X-quang',
+    'account': 'Tài khoản',
+    'user': 'Nhân viên',
+    'user_profile': 'Cài đặt',
+    'patient': 'Bệnh nhân',
+    'chat': 'Tin nhắn',
+} -%}
+
+{%- macro page_title(page) -%}{{ PAGE_TITLES.get(page, '') }}{%- endmacro -%}

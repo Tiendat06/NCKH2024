@@ -1,41 +1,28 @@
-<div style="position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); width: 100%; z-index: 1">
-    <nav style="border-bottom: 1px solid #ccc; background-color: white" class="flex-wrap w-100 nav-bar d-flex">
-        <header id="header-sidebar" style="background-color: var(--main-color-update); width: 8.5%" class="d-flex align-items-center pt-3 pb-3">
-            <h4 style="color: #484848" class="col-lg-12 mb-0 d-flex flex-wrap justify-content-center align-items-center">
-                <a href="/" class="text-dark" style="text-decoration: none">
-                    <img src="{{url_for('static', filename='img/logo.png')}}" style="width: 40px;" alt="" srcset="">
-                </a>
-                <p style="font-size: 1.2rem;" class="mb-0 ml-2 header-navbar__title text-light d-none">X-RAY CLINIC</p>
-            </h4>
-        </header>
-    
-        <header style="width: 91.5%;" id="header-content" class="navbar-bottom d-flex justify-content-end align-items-center pl-3 pr-3">
-            <div class="mr-auto mt-auto mb-auto" id="toggleButton">
-                <!-- <input placeholder="Search..." type="text" class="bg-light form-control w-100" name="" id="search-navbar"> -->
-                <i style="font-size: 1.5rem; cursor:pointer;" class="fa-solid fa-bars text-secondary"></i>
-            </div>
+{#- Navbar của dashboard. Giữ các id mà static/js/layout.js dùng: header-sidebar, header-content, toggleButton,
+    navbar-bottom__icon--fullscreen, navbar_user_img, navbar_username. -#}
+{%- from 'include/page_meta.html' import page_title -%}
+<header class="ui-navbar">
+    <div id="header-sidebar">
+        <a href="/" class="ui-brand" title="Trang chủ">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="X-Ray Clinic">
+            <span class="ui-brand__name header-navbar__title">X-RAY CLINIC</span>
+        </a>
+    </div>
 
-            <div id="navbar-bottom__icon--fullscreen" style="border-radius: 10px; border: 0.5px solid #ced4da; cursor: pointer;" class="text-success bg-light navbar__icon-repeat p-3 mr-4">
-                <i class="fa-solid fa-expand"></i>
-            </div>
+    <div id="header-content" class="navbar-bottom">
+        <button type="button" id="toggleButton" aria-controls="sidebar" title="Thu gọn / mở rộng menu">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
 
-            <div style="border-radius: 10px; border: 0.5px solid #ced4da; cursor: pointer;" class="text-success bg-light navbar__icon-repeat p-3 mr-4">
-                <i class="fa-regular fa-envelope"></i>
-            </div>
-    
-            <div style="border-radius: 10px; border: 0.5px solid #ced4da; cursor: pointer;" class="text-success bg-light navbar__icon-wifi p-3 mr-3">
-                <!-- <i class="fa-solid fa-wifi"></i> -->
-                <i class="fa-regular fa-bell"></i>
-            </div>
-    
-            <div style="width: 50px;" class="navbar__user-img ml-3 ">
-                <img class="" id="navbar_user_img" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover" src="{{url_for('static', filename='img/user_profile.png')}}" alt="" srcset="">
-            </div>
-    
-            <div class="navbar__greeting p-3">
-                <p class="mb-0" id="navbar_username">Jake Jason</p>
-            </div>
-        </header>
-    </nav>
-</div>
+        <h1 class="ui-navbar__title">{{ page_title(page) }}</h1>
 
+        <button type="button" id="navbar-bottom__icon--fullscreen" class="ui-icon-button" title="Toàn màn hình">
+            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+        </button>
+
+        <div class="ui-user">
+            <img id="navbar_user_img" src="{{ session.get('user_img') or url_for('static', filename='img/user_profile.png') }}" alt="Ảnh đại diện">
+            <p id="navbar_username">{{ session.get('user_name') or '' }}</p>
+        </div>
+    </div>
+</header>

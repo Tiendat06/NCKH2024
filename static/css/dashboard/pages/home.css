@@ -1,0 +1,95 @@
+/* Trang chủ dashboard (templates/dashboard/dashboard.html): thẻ chào + lưới lối tắt. */
+
+.ui-dashboard .ui-home {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-5);
+    max-width: 1200px;
+}
+
+/* ---------- Thẻ chào ---------- */
+
+.ui-dashboard .ui-home__welcome {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-5);
+    background: linear-gradient(135deg, var(--ui-navy-900), var(--ui-primary));
+    border: 0;
+    color: #fff;
+}
+
+.ui-dashboard .ui-home__avatar {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--ui-on-dark-muted);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ui-dashboard .ui-home__greeting,
+.ui-dashboard .ui-home__hint {
+    margin: 0;
+    color: var(--ui-on-dark-muted);
+}
+
+.ui-dashboard .ui-home__name {
+    margin: 2px 0 var(--ui-space-1);
+    font-size: var(--ui-text-page-title);
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ---------- Lối tắt ---------- */
+
+.ui-dashboard .ui-home__shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--ui-space-4);
+}
+
+.ui-dashboard .ui-shortcut {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    color: var(--ui-text);
+    text-decoration: none;
+    transition: box-shadow var(--ui-transition), transform var(--ui-transition);
+}
+
+.ui-dashboard .ui-shortcut:hover,
+.ui-dashboard .ui-shortcut:focus-visible {
+    color: var(--ui-text);
+    text-decoration: none;
+    box-shadow: var(--ui-shadow-lg);
+    transform: translateY(-2px);
+}
+
+.ui-dashboard .ui-shortcut__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--ui-primary-soft);
+    color: var(--ui-primary);
+    font-size: 1.25rem;
+}
+
+.ui-dashboard .ui-shortcut__title {
+    font-size: var(--ui-text-card-title);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-shortcut__text {
+    color: var(--ui-muted);
+    font-size: var(--ui-text-small);
+}
+
+@media (max-width: 575.98px) {
+    .ui-dashboard .ui-home__welcome {
+        flex-direction: column;
+        text-align: center;
+    }
+}
