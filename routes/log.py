@@ -1,5 +1,5 @@
 from flask import Blueprint, current_app
-from app.controllers.LogController import LogController
+from app.middlewares.LogMiddleWare import LogMiddleWare
 import os
 import pathlib
 from google_auth_oauthlib.flow import Flow
@@ -26,12 +26,12 @@ def loginByGoogle():
             scopes=["https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/userinfo.email", "openid"],
             redirect_uri="http://127.0.0.1:5000/callback"
         )
-    return LogController().loginByGoogle(flow)
+    return LogMiddleWare().loginByGoogle(flow)
 
 # [GET]
 @log.route('/log/login', methods=['get'])
 def login():
-    return LogController().login()
+    return LogMiddleWare().login()
 
 # [GET]
 @log.route('/callback', methods=['get'])
@@ -45,40 +45,40 @@ def callback():
         scopes=["https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/userinfo.email", "openid"],
         redirect_uri="http://127.0.0.1:5000/callback"
     )
-    return LogController().callback(flow, GOOGLE_CLIENT_ID)
+    return LogMiddleWare().callback(flow, GOOGLE_CLIENT_ID)
 
 
 @log.route('/protected_area')
 # @login_is_required
 def protected_area():
-    return LogController().protected_area()
+    return LogMiddleWare().protected_area()
 
 # [POST]
 @log.route('/log/login', methods=['post'])
 def loginPost():
-    return LogController().loginPost()
+    return LogMiddleWare().loginPost()
 
 # logout
 # [GET]
 @log.route('/log/logout', methods=['get'])
 def logout():
-    return LogController().logout()
+    return LogMiddleWare().logout()
 
 # register
 # [GET]
 @log.route('/log/register', methods=['get'])
 def register():
-    return LogController().register()
+    return LogMiddleWare().register()
 
 # [POST]
 @log.route('/log/register', methods=['post'])
 def registerPost():
     global app
     app = current_app
-    return LogController().registerPost(app)
+    return LogMiddleWare().registerPost(app)
 
 @log.route('/log/confirm_email/<token>')
 def confirm_email(token):
     # s = URLSafeTimedSerializer(os.getenv("SECRET_KEY"))
-    return LogController().confirm_email(token)
+    return LogMiddleWare().confirm_email(token)
 # log.add_url_rule('/log/login', 'loginPost', LogController.loginPost(), methods=['POST'])
