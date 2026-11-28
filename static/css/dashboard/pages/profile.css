@@ -1,0 +1,31 @@
+/* Trang Cài đặt (templates/user/user_profile.html): hồ sơ cá nhân và đổi mật khẩu. */
+
+.ui-dashboard .ui-profile {
+    max-width: 960px;
+}
+
+.ui-dashboard .ui-profile__tabs {
+    gap: var(--ui-space-2);
+}
+
+.ui-dashboard .ui-profile__tabs .nav-link {
+    padding: 8px 16px;
+}
+
+.ui-dashboard .ui-profile .user-profile__info {
+    padding: var(--ui-space-5);
+}
+
+.ui-dashboard .ui-profile__avatar {
+    width: 112px;
+    height: 112px;
+    margin: 0 0 var(--ui-space-4) var(--ui-space-3);
+    border: 3px solid var(--ui-primary-soft);
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.ui-dashboard .ui-profile__avatar:hover {
+    border-color: var(--ui-accent);
+}

@@ -88,7 +88,14 @@ Collections: `account`, `role`, `user`, `patient`, `disease`, `medical_record`, 
 
 ### Templates
 
-Nearly every page renders `templates/index.html`, which switches on two variables: `content` (`'home'` for the public landing page, `'index'` for the staff dashboard shell) and `page` (`'index'`, `'xray'`, `'account'`, `'user'`, `'user_profile'`, `'patient'`, `'chat'`) to pick the partial to include. Adding a dashboard page means adding a `page` branch there and passing `content='index', page='<name>'` from the controller. AJAX endpoints either return `jsonify(...)` (shape varies per endpoint) or render an HTML fragment (e.g. `xray/change_range.html`, `home/home_patient_record.html`) that `static/js/main.js` injects into the page. All frontend JS is in `static/js/main.js`.
+Nearly every page renders `templates/index.html`, which switches on two variables: `content` (`'home'` for the public landing page, `'index'` for the staff dashboard shell) and `page` (`'index'`, `'xray'`, `'account'`, `'user'`, `'user_profile'`, `'patient'`, `'chat'`) to pick the partial to include. Adding a dashboard page means adding a `page` branch there and passing `content='index', page='<name>'` from the controller. AJAX endpoints either return `jsonify(...)` (shape varies per endpoint) or render an HTML fragment (e.g. `xray/change_range.html`, `home/home_patient_record.html`) that the page's JS module injects into the page.
+
+Frontend assets (since 2026-11-29), all loaded from `templates/include/header.html`:
+- **Libraries (CDN):** Bootstrap 4.6.2 + one jQuery 3.7.1 (full) loaded before the Bootstrap bundle, Font Awesome 6.5.1, toastr 2.1.4, Socket.IO client 4.8.1. Public pages (`content != 'index'`: home, login, error) also load the third-party `eduport` theme CSS; the staff dashboard does not.
+- **JS:** `static/js/shared/utils.js` on every page; `static/js/layout.js` (sidebar, fullscreen, navbar user info) on the dashboard; one module per page under `static/js/pages/` (`xray`, `user`, `patient`, `profile`, `chat`, and `home` for the public page), chosen by the `page_js` map in `header.html`. Functions are globals because templates call them inline (`jsInXray()`, `jsInChat()`, ...). There is no `main.js` any more.
+- **CSS:** `static/css/{main,base,responsive}.css` are the legacy styles shared with the public pages. The dashboard adds `static/css/dashboard/` (`tokens.css` — the "navy" design tokens, the only place colours live; `layout.css` — navbar/sidebar shell; `components.css`; `compat.css` — styles for eduport-only classes the templates still use) plus one file per page under `pages/` (`page_css` map), all scoped under `body.ui-dashboard`.
+- **Page titles** come from `templates/include/page_meta.html` (used by `<title>`, the navbar and the active sidebar item). UI labels on the dashboard are Vietnamese.
+- Local checks for UI changes: `tests_local/check_selectors.py` (ids/classes the JS needs are still rendered) and `tests_local/shots.py before|after` (logged-in screenshots via headless Firefox).
 
 ### Auth and roles
 
@@ -106,7 +113,7 @@ Known quirks to be aware of rather than copy:
 
 ### Chat
 
-`events/chat.py` registers the SocketIO handlers. Staff connect with `?user_type=admin` and join `admin_room`; patients emit `user_login` with their `PID`, and Redis stores `PID → socket sid` so staff replies can be routed to the right socket (Redis is used for nothing else). Messages persist to the `chat` collection through `ChatMiddleware → ChatController → ChatService → ChatModel`. Client sides are in `templates/chat/chat.html` (staff) and `templates/home/home.html` (patient).
+`events/chat.py` registers the SocketIO handlers. Staff connect with `?user_type=admin` and join `admin_room`; patients emit `user_login` with their `PID`, and Redis stores `PID → socket sid` so staff replies can be routed to the right socket (Redis is used for nothing else). Messages persist to the `chat` collection through `ChatMiddleware → ChatController → ChatService → ChatModel`. Client sides are `templates/chat/chat.html` + `static/js/pages/chat.js` (staff) and `templates/home/home.html` (patient, inline script).
 
 ## Knowledge base
 
