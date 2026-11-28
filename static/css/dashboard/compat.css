@@ -1,0 +1,46 @@
+/* Bù cho các class trước đây do theme eduport (Bootstrap 5) định nghĩa.
+   Dashboard không còn nạp theme đó (W7), nhưng template các trang vẫn dùng những class dưới đây.
+   Khi Phase 2 làm lại một trang và bỏ class tương ứng thì xoá luật ở đây. */
+
+/* Khung kết quả cao cố định (xray.html, change_range.html): cuộn bên trong.
+   main.css chỉ ẩn thanh cuộn cho trình duyệt WebKit; scrollbar-width ẩn nó trên Firefox. */
+.ui-dashboard .overflow-scroll {
+    overflow: auto !important;
+    scrollbar-width: none;
+}
+
+/* Nút Redo: hành động phụ, dùng kiểu nút viền */
+.ui-dashboard .btn-purple {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-primary);
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .btn-purple:hover {
+    background-color: var(--ui-primary-soft);
+    color: var(--ui-primary);
+}
+
+/* <select class="form-select"> ở trang hồ sơ: trông như ô nhập khác */
+.ui-dashboard .form-select {
+    display: block;
+    width: 100%;
+    height: 42px;
+    padding: 6px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: var(--ui-text-body);
+}
+
+/* Thanh trượt ngưỡng ở trang X-quang */
+.ui-dashboard .form-range {
+    width: 100%;
+    accent-color: var(--ui-primary);
+}
+
+/* Lớp phủ "đang xử lý" (main.css không đặt z-index): phải che cả navbar và sidebar đang cố định */
+.ui-dashboard .overlay {
+    z-index: 1060;
+}
