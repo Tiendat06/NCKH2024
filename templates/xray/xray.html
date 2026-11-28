@@ -1,22 +1,21 @@
-<div class="xray-material p-5 d-flex flex-wrap w-100">
-    <div class="xray-title col-lg-12 col-md-12 col-sm-12 mb-3">
-        <h5>X-ray management</h5>
-    </div>
-
-    <div class="xray-btn col-lg-12 col-md-12 col-sm-12">
-        <button data-toggle="modal" data-target="#add-record" style="float: right" type="submit"
-            class="btn mb-4 btn-primary">
-            <i class="fa-solid fa-user-gear"></i>
-            Add Record
+<div class="xray-material ui-xray">
+    <div class="ui-page-header">
+        <div>
+            <h2 class="ui-page-title">Phân tích X-quang</h2>
+            <p class="ui-page-subtitle">Tải ảnh phim lên, bấm Phân tích để sàng lọc và khoanh vùng bất thường.</p>
+        </div>
+        <button data-toggle="modal" data-target="#add-record" type="button" class="btn btn-primary">
+            <i class="fa-solid fa-file-medical" aria-hidden="true"></i>
+            Thêm hồ sơ
         </button>
     </div>
 
-    <ul style="border-bottom: 0" class="nav nav-tabs col-lg-12 col-md-12 col-sm-12" id="myTab" role="tablist">
-          <li style="padding: 0!important" class="nav-item col-lg-2 col-md-2 col-sm-2" role="presentation">
-                <button style="font-size: 17px" class="nav-link active w-100" id="home-tab" data-toggle="tab" data-target="#pills-main-tab" type="button" role="tab" aria-controls="home" aria-selected="true"><i class="fa-solid fa-lightbulb"></i> Home</button>
+    <ul class="nav nav-tabs ui-xray__tabs" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#pills-main-tab" type="button" role="tab" aria-controls="home" aria-selected="true"><i class="fa-solid fa-lightbulb"></i> Chẩn đoán</button>
           </li>
-          <li style="padding: 0!important" class="nav-item col-lg-2 col-md-2 col-sm-2" role="presentation">
-                <button class="nav-link w-100" id="profile-tab" data-toggle="tab" data-target="#pills-body-target-tab" type="button" role="tab" aria-controls="profile" aria-selected="false"><i class="fa-solid fa-eye"></i> Body Target</button>
+          <li class="nav-item" role="presentation">
+                <button class="nav-link" id="profile-tab" data-toggle="tab" data-target="#pills-body-target-tab" type="button" role="tab" aria-controls="profile" aria-selected="false"><i class="fa-solid fa-eye"></i> Phân vùng cơ quan</button>
           </li>
     </ul>
 
@@ -24,14 +23,13 @@
             <div class="tab-pane fade show active" id="pills-main-tab" role="tabpanel" aria-labelledby="home-tab">
                 <form style="" id="form" action="/xray" method="post" class="xray d-flex w-100 flex-wrap"
                 enctype="multipart/form-data">
-                    <div style="background-color: #fff; border: 1px solid #dde0e3; border-radius: 0 10px 10px 10px"
-                        class="col-lg-12 col-md-12 col-sm-12 pt-3 pb-3 d-flex flex-wrap">
-                        <div class="xray-slider w-100 form-group d-flex flex-wrap justify-content-end" style="float: right">
-                            <input style="" class="w-25 form-range form-control p-3 col-lg-12 col-md-12 col-sm-12" type="range"
+                    <div class="ui-card ui-xray__panel d-flex flex-wrap">
+                        <div class="xray-slider ui-xray__slider">
+                            <label class="ui-label mb-0" for="myRange">Ngưỡng tin cậy của bộ khoanh vùng</label>
+                            <input class="form-range" type="range"
                                 name="range" id="myRange" min="0" max="1" step="0.1"
                                 value="{% if conf_thres %}{{conf_thres}}{% else %}0{% endif %}" />
-                            <p class="col-lg-12 col-md-12 col-sm-12 mt-2 d-flex flex-wrap justify-content-end">
-                                Value:
+                            <p class="ui-xray__slider-value mb-0">
                                 <span id="rangeValue" class="ml-1">{% if conf_thres %}{{conf_thres}}{% else %}0{% endif %}</span>
                             </p>
                         </div>
@@ -39,24 +37,13 @@
                         <div class="xray-general__predict col-lg-12 col-md-12 col-sm-12 d-flex flex-wrap"
                             id="xray-general__predict">
                             <div class="xray-img__original--outer pt-2 pb-2 col-lg-1 col-md-2 col-sm-2">
-                                <div style="
-                          border-radius: 10px;
-                          overflow: hidden;
-                          border: 2px solid #387181;
-                          cursor: pointer;
-                        " class="xray-img--small mb-3 w-100">
+                                <div class="xray-img--small ui-xray__thumb mb-3 w-100">
                                     <img data-toggle="modal" data-target="#xray-open__img" id="xray-img__small"
                                         style="height: 60px; object-fit: cover" class="profile-img w-100"
                                         src="{% if user_image %}{{user_image}}{% else %}/static/img/xray-img-check.png{% endif %}"
                                         alt="" srcset="" />
                                 </div>
-                                <div style="
-                                      border-radius: 10px;
-                                      overflow: hidden;
-                                      border: 2px solid #387181;
-                                      cursor: pointer;
-                                      display: none;
-                                    " class="xray-img--small-body mb-3 w-100">
+                                <div style="display: none;" class="xray-img--small-body ui-xray__thumb mb-3 w-100">
                                     <img data-toggle="modal" data-target="#xray-open__show-body" id="xray-img--small-body"
                                         style="height: 60px; object-fit: cover" class="profile-img w-100"
                                         src="{% if origin_img %}{{origin_img}}{% else %}/static/img/body-target.png{% endif %}"
@@ -64,12 +51,7 @@
                                 </div>
                             </div>
 
-                            <div class="xray-img__predict bg-light p-3 col-lg-8 col-md-10 col-sm-10 d-flex justify-content-center align-items-center"
-                                style="
-                        height: 400px;
-                        border: 1px solid var(--para-link);
-                        border-radius: 10px;
-                      ">
+                            <div class="xray-img__predict ui-xray__film col-lg-8 col-md-10 col-sm-10 d-flex justify-content-center align-items-center">
                                 <img width="80%" style="height: 90% !important; object-fit: contain" id="xray-img--output"
                                     class="profile-img text-center"
                                     src="{% if user_image %}{{user_image}}{% else %}/static/img/xray-img-check.png{% endif %}"
@@ -89,16 +71,16 @@
                                 <!-- <img style="object-fit: contain; height: 100%; width: 100%" src="" class="d-none" id="xray-img--real" alt="" srcset=""> -->
                             </div>
 
-                            <div style="height: 400px" class="xray-predict overflow-scroll col-lg-3 col-md-12 col-sm-12">
+                            <div class="xray-predict ui-xray__result overflow-scroll col-lg-3 col-md-12 col-sm-12">
                                 <div class="xray-predict__btn d-flex flex-wrap text-center w-100">
                                     <ul class="nav nav-tabs" id="myTab" role="tablist">
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#home" role="tab"
-                                                aria-controls="home" aria-selected="true"><i class="fa-solid fa-robot"></i> AI Result</button>
+                                                aria-controls="home" aria-selected="true"><i class="fa-solid fa-robot"></i> Kết quả AI</button>
                                         </li>
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link" id="profile-tab" data-toggle="tab" data-target="#profile" role="tab"
-                                                aria-controls="profile" aria-selected="false"><i class="fa-solid fa-stethoscope"></i> Doctor Result</button>
+                                                aria-controls="profile" aria-selected="false"><i class="fa-solid fa-stethoscope"></i> Bác sĩ đánh dấu</button>
                                         </li>
                                     </ul>
                                     <div class="tab-content w-100" id="myTabContent">
@@ -107,7 +89,7 @@
                                         <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                                             {% for sick_name, percentage, sick_name_eng, colors in zip_data
                                             %}
-                                            <div style="cursor: pointer" class="text-light xray-predict__item w-100 mb-2">
+                                            <div class="xray-predict__item w-100 mb-2">
                                                 <div class="xray-predict__title d-flex flex-wrap mb-2">
                                                     <p class="mb-0 w-75 text-left text-secondary">
                                                         {{sick_name_eng}} ({{sick_name}})
@@ -119,12 +101,7 @@
                                                     <!-- <i style="font-size: 18px" class="fa-solid fa-circle-minus text-danger"></i> -->
                                                     <!-- </div> -->
                                                 </div>
-                                                <div style="
-                                  height: 5px;
-                                  background-color: #ccc;
-                                  border-radius: 10px;
-                                  overflow: hidden;
-                                " class="xray-percent--outer w-100">
+                                                <div class="xray-percent--outer w-100">
                                                     <div style="width: {{ percentage }}%; background-color: rgb{{colors}}"
                                                         class="xray-percent h-100"></div>
                                                 </div>
@@ -137,12 +114,12 @@
                                         <div class="d-flex flex-wrap justify-content-end">
                                             <div class="text-right xray-btn--undo tab-pane mt-4" id="xray-btn--undo"
                                                 style="display: none">
-                                                <a id="btn-undo-xray" class="btn btn-warning">Undo</a>
+                                                <a id="btn-undo-xray" class="btn btn-warning">Hoàn tác</a>
                                             </div>
 
                                             <div class="text-right xray-btn--redo tab-pane mt-4 ml-3" id="xray-btn--redo"
                                                 style="display: none">
-                                                <a id="btn-redo-xray" class="btn btn-purple">Redo</a>
+                                                <a id="btn-redo-xray" class="btn btn-purple">Làm lại</a>
                                             </div>
                                         </div>
                                     </div>
@@ -150,11 +127,11 @@
                                     <ul class="nav nav-pills mb-3 d-none" id="pills-tab" role="tablist">
                                         <li class="nav-item">
                                             <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home" role="tab"
-                                                aria-controls="home" aria-selected="true">AI Result</a>
+                                                aria-controls="home" aria-selected="true">Kết quả AI</a>
                                         </li>
                                         <li class="nav-item">
                                             <a class="nav-link" id="profile-tab" data-toggle="tab" href="#profile" role="tab"
-                                                aria-controls="profile" aria-selected="false">Doctor Result</a>
+                                                aria-controls="profile" aria-selected="false">Bác sĩ đánh dấu</a>
                                         </li>
                                     </ul>
 
@@ -170,12 +147,12 @@
                                         <div class="d-flex flex-wrap justify-content-end">
                                             <div class="text-right xray-btn--undo tab-pane mt-4" id="xray-btn--undo"
                                                 style="display: none">
-                                                <a id="btn-undo-xray" class="btn btn-warning">Undo</a>
+                                                <a id="btn-undo-xray" class="btn btn-warning">Hoàn tác</a>
                                             </div>
 
                                             <div class="text-right xray-btn--redo tab-pane mt-4 ml-3" id="xray-btn--redo"
                                                 style="display: none">
-                                                <a id="btn-redo-xray" class="btn btn-purple">Redo</a>
+                                                <a id="btn-redo-xray" class="btn btn-purple">Làm lại</a>
                                             </div>
                                         </div>
 
@@ -185,27 +162,27 @@
                             </div>
                         </div>
 
-                        <div class="xray-btn mt-5 d-flex flex-wrap justify-content-end col-lg-3 col-md-3 col-sm-3 mt-3 ml-auto">
-                            <div class="xray-btn-upload col-lg-6 text-right">
+                        <div class="xray-btn ui-xray__actions">
+                            <div class="xray-btn-upload">
                                 <label for="upload" onclick="" id="upload_button" class="btn btn-info"
-                                    style="width: 105px">Upload</label>
+                                   >Tải ảnh lên</label>
                                 <input id="upload" type="file" name="file" style="display: none" accept="image/*"
                                     class="form-control" onchange="handleUploadImg()" />
                             </div>
 
-                            <div class="xray-btn-checking col-lg-6 text-left">
-                                <button id="checking" class="btn btn-success" style="width: 105px">
-                                    Checking
+                            <div class="xray-btn-checking">
+                                <button id="checking" class="btn btn-primary">
+                                    Phân tích
                                 </button>
                             </div>
 
                             {% if user_image_local %}
-                            <div class="xray-btn-download col-lg-6 text-right">
-                                <a id="downloading" class="btn btn-primary" style="width: 105px">Download</a>
+                            <div class="xray-btn-download">
+                                <a id="downloading" class="btn btn-outline-primary">Tải xuống</a>
                             </div>
 
-                            <div class="xray-btn-edit col-lg-6 text-left">
-                                <a id="editing" class="btn btn-danger" style="width: 105px">Edit mode</a>
+                            <div class="xray-btn-edit">
+                                <a id="editing" class="btn btn-outline-primary">Chỉnh khung</a>
                             </div>
                             {% endif %}
                         </div>
@@ -214,21 +191,21 @@
             </div>
 
             <div class="tab-pane fade" id="pills-body-target-tab" role="tabpanel" aria-labelledby="profile-tab">
-                <div class="body-target p-5 d-flex flex-wrap justify-content-between" style="background-color: #fff">
-                <div style="border-radius: 20px; border: 1px solid var(--para-link)" class="overflow-hidden p-3 col-lg-8 col-md-8 col-sm-8 d-flex flex-wrap justify-content-center">
+                <div class="body-target ui-card ui-xray__panel d-flex flex-wrap justify-content-between">
+                <div class="ui-xray__film ui-xray__film--auto overflow-hidden col-lg-8 col-md-8 col-sm-12 d-flex flex-wrap justify-content-center">
                     <img height="500" id="body-target__img" style="" src="/static/img/body-target.png" alt="">
                 </div>
 
-                <div class="col-lg-4 col-md-4 col-sm-4">
-                    <div class="form-group position-relative h-100">
+                <div class="col-lg-4 col-md-4 col-sm-12">
+                    <div class="form-group ui-xray__options h-100">
                         <div class="mb-3">
-                            <p class="mb-1" style="font-weight: bold">Function</p>
+                            <p class="ui-xray__group-title">Chức năng</p>
                             <div class="card-body pl-3">
                                 <div class="form-group form-check">
                                     <input type="checkbox" class="form-check-input"
                                            name="checkbox__body-target--function" value="ratio" id="check-Cardiopulmonary" />
                                     <label class="form-check-label"
-                                           for="check-Cardiopulmonary">Cardiopulmonary ratio</label>
+                                           for="check-Cardiopulmonary">Tỉ lệ tim – lồng ngực</label>
                                 </div>
 
                                 <div class="form-group form-check">
@@ -236,7 +213,7 @@
                                            name="checkbox__body-target--function" value="angle"
                                            id="check-Diaphragm" />
                                     <label class="form-check-label"
-                                           for="check-Diaphragm">Diaphragm angle</label>
+                                           for="check-Diaphragm">Góc sườn hoành</label>
                                 </div>
 
                                 <div class="form-group form-check">
@@ -244,12 +221,12 @@
                                            name="checkbox__body-target--function" value="mediastinum"
                                            id="check-mediastinum" />
                                     <label class="form-check-label"
-                                           for="check-mediastinum">Mediastinum ratio</label>
+                                           for="check-mediastinum">Tỉ lệ trung thất</label>
                                 </div>
                             </div>
                         </div>
                         <div class="">
-                            <p class="mb-1" style="font-weight: bold">Department Zoning</p>
+                            <p class="ui-xray__group-title">Phân vùng cơ quan</p>
                             <div class="card-body d-flex flex-wrap pl-3">
                                 {% for body in body_list %}
                                     <div class="form-group form-check col-lg-4 col-md-4 col-sm-3">
@@ -267,7 +244,7 @@
                                 <div class="card-header p-2" id="headingOne">
                                     <h5 class="mb-0">
                                     <button class="btn w-100 m-0 mb-1 mt-1 p-0" style="color: #000" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        Function
+                                        Chức năng
                                     </button>
                                     </h5>
                                 </div>
@@ -278,7 +255,7 @@
                                             <input type="checkbox" class="form-check-input"
                                                    name="checkbox__body-target--function" value="ratio" id="check-Cardiopulmonary" />
                                             <label class="form-check-label"
-                                                   for="check-Cardiopulmonary">Cardiopulmonary ratio</label>
+                                                   for="check-Cardiopulmonary">Tỉ lệ tim – lồng ngực</label>
                                         </div>
 
                                         <div class="form-group form-check">
@@ -286,7 +263,7 @@
                                                    name="checkbox__body-target--function" value="angle"
                                                    id="check-Diaphragm" />
                                             <label class="form-check-label"
-                                                   for="check-Diaphragm">Diaphragm angle</label>
+                                                   for="check-Diaphragm">Góc sườn hoành</label>
                                         </div>
 
                                         <div class="form-group form-check">
@@ -294,7 +271,7 @@
                                                    name="checkbox__body-target--function" value="mediastinum"
                                                    id="check-mediastinum" />
                                             <label class="form-check-label"
-                                                   for="check-mediastinum">Mediastinum ratio</label>
+                                                   for="check-mediastinum">Tỉ lệ trung thất</label>
                                         </div>
                                     </div>
                                 </div>
@@ -303,7 +280,7 @@
                                 <div class="card-header p-2" id="headingTwo">
                                     <h5 class="mb-0">
                                     <button class="btn w-100 m-0 mb-1 mt-1 p-0" style="color: #000" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        Department Zoning
+                                        Phân vùng cơ quan
                                     </button>
                                     </h5>
                                 </div>
@@ -323,15 +300,15 @@
                             </div>
                         </div>
 
-                        <div style="bottom: 0; right: 0" class="body-target__btn position-absolute d-flex flex-wrap">
+                        <div class="body-target__btn ui-xray__actions">
                             <div class="xray-btn-upload">
                                 <label for="upload-ratio" onclick="" id="upload_button-body"
-                                       class="btn btn-info" style="width: 105px">Upload</label>
+                                       class="btn btn-info">Tải ảnh lên</label>
                                 <input id="upload-ratio" type="file" name="file" style="display: none"
                                        accept="image/*" class="form-control"
                                        onchange="handleUploadImgRatio('upload-ratio', 'body-target__img')" />
                             </div>
-                            <button type="submit" id="btn-submit__body-target" class="btn btn-success ml-2" style="width: 105px">Submit</button>
+                            <button type="submit" id="btn-submit__body-target" class="btn btn-primary">Xác nhận</button>
                         </div>
                     </div>
                 </div>
@@ -376,7 +353,7 @@
                 <form onsubmit="return false" method="post">
                     <!-- Modal Header -->
                     <div class="modal-header">
-                        <h5 class="modal-title">Add Record</h5>
+                        <h5 class="modal-title">Thêm hồ sơ</h5>
                         <button type="button" class="close" data-dismiss="modal">
                             &times;
                         </button>
@@ -388,7 +365,7 @@
                             <li class="nav-item">
                                 <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home_add" role="tab"
                                     aria-controls="home" aria-selected="true"><i class="fa-solid fa-heart-pulse"></i>
-                                    Medical Record</a>
+                                    Hồ sơ khám</a>
                             </li>
                             <!-- <li class="nav-item">
                               <a class="nav-link" id="profile-tab" data-toggle="tab" href="#profile_add" role="tab" aria-controls="profile" aria-selected="false">Patient</a>
@@ -405,9 +382,9 @@
                                 <div class="form-group col-lg-6 col-md-6 col-sm-6">
                                     <div class="form-group">
                                         <div class="form-group">
-                                            <label for="full_name_add">Full name</label>
+                                            <label for="full_name_add">Họ và tên</label>
                                             <input class="form-control" type="text" name="full_name_add"
-                                                id="full_name_add" placeholder="Full name" required />
+                                                id="full_name_add" placeholder="Họ và tên" required />
                                         </div>
 
                                         <div class="form-group">
@@ -417,23 +394,23 @@
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="age_add">Age</label>
+                                            <label for="age_add">Tuổi</label>
                                             <input class="form-control" type="text" name="age_add" id="age_add"
-                                                placeholder="Age" required />
+                                                placeholder="Tuổi" required />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="phone_add">Phone number</label>
-                                            <input class="form-control" placeholder="Phone number" type="number"
+                                            <label for="phone_add">Số điện thoại</label>
+                                            <input class="form-control" placeholder="Số điện thoại" type="number"
                                                 name="phone_add" id="phone_add" required />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="gender_add">Gender</label>
+                                            <label for="gender_add">Giới tính</label>
                                             <select class="form-control" name="gender_add" id="gender_add">
-                                                <option value="">--Choose gender--</option>
-                                                <option value="Male">Male</option>
-                                                <option value="Female">Female</option>
+                                                <option value="">-- Chọn giới tính --</option>
+                                                <option value="Male">Nam</option>
+                                                <option value="Female">Nữ</option>
                                             </select>
                                         </div>
                                     </div>
@@ -442,13 +419,13 @@
                                 <div class="form-group col-lg-6 col-md-6 col-sm-6">
                                     <div class="form-group">
                                         <div class="form-group">
-                                            <label for="address_add">Address</label>
+                                            <label for="address_add">Địa chỉ</label>
                                             <input class="form-control" type="text" name="address_add" id="address_add"
-                                                placeholder="Address" required />
+                                                placeholder="Địa chỉ" required />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="date_add">Birthday</label>
+                                            <label for="date_add">Ngày sinh</label>
                                             <input type="date" class="form-control" name="date_add" id="date_add" />
                                         </div>
 
@@ -459,7 +436,7 @@
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="doctor_predict_add">Prediction</label>
+                                            <label for="doctor_predict_add">Chẩn đoán</label>
                                             <!-- <input class="form-control" type="date" name="dob_add" id="dob_add" required /> -->
                                             <textarea class="form-control" style="white-space: pre-wrap"
                                                 name="doctor_predict_add" id="doctor_predict_add" cols="30" rows="5"
@@ -468,20 +445,20 @@
                                         </div>
 
                                         <!-- <div class="form-group">
-                                            <label for="phone_add">Phone number</label>
+                                            <label for="phone_add">Số điện thoại</label>
                                             <input class="form-control" type="number" name="phone_add" id="phone_add"
-                                                placeholder="Phone number" required />
+                                                placeholder="Số điện thoại" required />
                                         </div> -->
                                     </div>
                                 </div>
                             </div>
                             <!-- add patient if not exist -->
                             <div class="tab-pane fade" id="profile_add" role="tabpanel" aria-labelledby="profile-tab">
-                                hello 2
+                                
                             </div>
 
                             <div class="tab-pane fade" id="contact_add" role="tabpanel" aria-labelledby="contact-tab">
-                                hello 3
+                                
                             </div>
                         </div>
                     </div>
@@ -493,9 +470,9 @@
 
                     <!-- Modal footer -->
                     <div class="modal-footer">
-                        <button id="btn_add-record" class="btn btn-primary">Submit</button>
-                        <button type="button" class="btn btn-danger" data-dismiss="modal">
-                            Cancel
+                        <button id="btn_add-record" class="btn btn-primary">Xác nhận</button>
+                        <button type="button" class="btn btn-light" data-dismiss="modal">
+                            Huỷ
                         </button>
                     </div>
                 </form>
@@ -509,7 +486,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Select disease</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">Chọn bệnh</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -517,7 +494,7 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <div class="form-group">
-                            <label for="options">Disease:</label>
+                            <label for="options">Bệnh</label>
                             <select class="form-control" id="options">
                                 {% for disease in disease_list %}
                                 <option value="{{disease._disease_name_eng}}">
@@ -528,17 +505,17 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="note-id">Note</label>
+                            <label for="note-id">Ghi chú</label>
                             <textarea name="note-id" id="note-id" class="form-control" cols="30" rows="5"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal" id="closeModal">
-                        Close
+                        Đóng
                     </button>
                     <button type="button" class="btn btn-primary" id="saveOption">
-                        Save
+                        Lưu
                     </button>
                 </div>
             </div>
@@ -550,7 +527,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Xray image</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">Ảnh X-quang</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -563,9 +540,9 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
+                        Đóng
                     </button>
-                    <!-- <button type="button" class="btn btn-primary">Save changes</button> -->
+                    <!-- <button type="button" class="btn btn-primary">Lưu thay đổi</button> -->
                 </div>
             </div>
         </div>
@@ -576,7 +553,7 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Xray target</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">Phân vùng cơ quan</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -588,12 +565,12 @@
                             <button class="nav-link active" id="v-pills-home-tab" data-toggle="pill"
                                 data-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                                 aria-selected="true">
-                                Body target
+                                Phân vùng
                             </button>
                             <button class="nav-link" id="v-pills-profile-tab" data-toggle="pill"
                                 data-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile"
                                 aria-selected="false">
-                                Cardiopulmonary ratio
+                                Tỉ lệ tim – lồng ngực
                             </button>
                             <!-- <button class="nav-link" id="v-pills-messages-tab" data-toggle="pill" data-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Messages</button>
                         <button class="nav-link" id="v-pills-settings-tab" data-toggle="pill" data-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button> -->
@@ -624,25 +601,25 @@
                                         <div class="d-flex flex-wrap justify-content-end">
                                             <div class="xray-btn-upload mr-3">
                                                 <label for="upload-body" onclick="" id="upload_button-body"
-                                                    class="btn btn-info" style="width: 105px">Upload</label>
+                                                    class="btn btn-info">Tải ảnh lên</label>
                                                 <input id="upload-body" type="file" name="file" style="display: none"
                                                     accept="image/*" class="form-control"
                                                     onchange="handleUploadImgInAjaxBody()" />
                                             </div>
                                             <button type="button" class="btn btn-danger" id="btn__body-target--submit">
-                                                Submit
+                                                Xác nhận
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                                        Close
+                                        Đóng
                                     </button>
                                     <p class="text-right">
                                         <a class="btn btn-primary" data-toggle="collapse" href="#collapseExample"
                                             role="button" aria-expanded="false" aria-controls="collapseExample">
-                                            Body target
+                                            Phân vùng
                                         </a>
                                     </p>
                                 </div>
@@ -660,11 +637,11 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" id="btn__upload-ratio">
-                                        Check
+                                        Kiểm tra
                                     </button>
                                         <div class="xray-btn-upload">
                                             <label for="upload-ratio" onclick="" id="upload_button-body"
-                                                class="btn btn-info" style="width: 105px">Upload</label>
+                                                class="btn btn-info">Tải ảnh lên</label>
                                             <input id="upload-ratio" type="file" name="file" style="display: none"
                                                 accept="image/*" class="form-control"
                                                 onchange="handleUploadImgRatio('upload-ratio', 'xray-img-ratio')" />
