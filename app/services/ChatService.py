@@ -1,6 +1,5 @@
 import json
 
-from flask import jsonify, request, render_template
 from app.models.Chat import ChatModel
 from app.models.Patient import PatientModel
 from app.models.User import UserModel

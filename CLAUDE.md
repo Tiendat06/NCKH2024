@@ -59,7 +59,7 @@ python __init__.py
 - `database/data/test.*.json` are exports of the `account`, `body_target`, `disease`, `medical_record`, `patient`, `role`, `user` collections for seeding a fresh database (`mongoimport --jsonArray --drop`). `body_target_id` values are the PSPNet target indices `"0"`–`"13"`: the UI posts them back and the controller uses them as mask indices.
 - Model weights live in `app/controllers/weights/`: `efficientnet_b2.pt` (screener), `yolo26s_best.pt` (default detector), `best_ckpt.pt` (YOLOv6 fallback); class names in `app/controllers/data/vinbigdata.yaml`. Inference runs on CPU.
 - Uploads are capped at 16 MB (`MAX_CONTENT_LENGTH` in `__init__.py`).
-- Optional `.env` keys for the X-ray cascade (defaults in `XrayController.xray_config()`): `XRAY_DETECTOR=yolo26|yolov6`, `XRAY_SCREENER=on|off`, `XRAY_SCREEN_THRESHOLD=0.5`, `XRAY_CONF=0.3`.
+- Optional `.env` keys for the X-ray cascade (defaults in `xray_config()`, `app/services/XrayService.py`): `XRAY_DETECTOR=yolo26|yolov6`, `XRAY_SCREENER=on|off`, `XRAY_SCREEN_THRESHOLD=0.5`, `XRAY_CONF=0.3`.
 
 ## Architecture
 
@@ -67,14 +67,14 @@ python __init__.py
 
 ```
 routes/<domain>.py  (Blueprint, URL only)
-  → [app/middlewares/<Domain>MiddleWare.py]   chat & patient only; plain pass-through, no auth logic
-  → app/controllers/<Domain>Controller.py     business logic, session, render_template / jsonify
-  → [app/services/<Domain>Service.py]         chat & patient only
+  → app/middlewares/<Domain>MiddleWare.py     one per domain; plain pass-through, no auth logic
+  → app/controllers/<Domain>Controller.py     HTTP only: request, session, render_template / jsonify / redirect
+  → app/services/<Domain>Service.py           business logic; plain args in, values/dicts out, no flask request/session
   → app/models/<Entity>.py                    raw pymongo queries
   → database/__init__.py  DataBaseUtils       MongoClient wrapper, .get_collection(name)
 ```
 
-Blueprints are registered in `routes/__init__.py`. A new endpoint needs a route function there that instantiates the controller per request (`return XController().method()`). `XrayController()` is created per request, but the models are process-wide singletons: `get_detector()` / `get_screener()` (XrayController.py) and `get_pspnet()` (BodyTarget.py) load the detector, the B2 screener and one PSPNet on first use and reuse them afterwards.
+Blueprints are registered in `routes/__init__.py`. A new endpoint needs a route function there that instantiates the middleware per request (`return XMiddleWare().method()`), plus a forwarding method on the middleware, the HTTP handling on the controller and the logic on the service. Domains: Xray, Log, User, Account, Site, Patient, Chat (`ChatMiddleware`); `ErrorController` is called directly. `XrayService()` is created per request, but the models are process-wide singletons: `get_detector()` / `get_screener()` (`app/services/XrayService.py`) and `get_pspnet()` (BodyTarget.py) load the detector, the B2 screener and one PSPNet on first use and reuse them afterwards.
 
 `routes/error.py` registers a catch-all `app_errorhandler(Exception)`, so any unhandled exception renders `templates/error/error.html` instead of a traceback — check the console output when debugging.
 
@@ -102,7 +102,7 @@ Known quirks to be aware of rather than copy:
 
 ### X-ray pipeline
 
-`my_screener.py` (EfficientNet-B2) returns P(Finding); `my_yolo26.py` (YOLO26 via `ultralytics`, no NMS) and `my_yolov6.py` (vendored `yolov6/`, fallback) share one `infer()` contract returning the annotated frame plus detection count, labels, confidences, Vietnamese/English disease names and colors. `XrayController.load_data` (`/xray`) saves the upload under `static/img/`, screens it (P(Finding) ≤ 0.5 → `result_status='screened_normal'`, no detection), otherwise runs the detector at `XRAY_CONF` (0.3) → `detected` or `flagged_no_box`, writes a resized copy to `static/img/data/`, uploads the annotated image to Cloudinary, and stashes the paths in the session. `/xray/ajax/changeRange` re-runs only the detector on the session's saved file with a new confidence threshold, reusing the session's screening decision (`screen_prob`, `screen_pass`) — it depends on that session state. Local verification scripts live in `tests_local/` (gitignored). The body-target, ratio and contour endpoints use torchxrayvision's PSPNet and write to `static/img/{body_target,new_body_target,ratio,upload_ratio,contours,upload_contours}/`; those folders and `static/img/data/` are gitignored (kept with `.gitkeep`; the 4 images referenced by `database/data/test.medical_record.json` stay tracked). The raw upload that `/xray` saves to `static/img/<filename>` is not ignored and shows up as untracked.
+`my_screener.py` (EfficientNet-B2) returns P(Finding); `my_yolo26.py` (YOLO26 via `ultralytics`, no NMS) and `my_yolov6.py` (vendored `yolov6/`, fallback) share one `infer()` contract returning the annotated frame plus detection count, labels, confidences, Vietnamese/English disease names and colors. `XrayController.load_data` (`/xray`, HTTP + session) calls `XrayService.analyze_upload`, which saves the upload under `static/img/`, screens it (P(Finding) ≤ 0.5 → `result_status='screened_normal'`, no detection), otherwise runs the detector at `XRAY_CONF` (0.3) → `detected` or `flagged_no_box`, writes a resized copy to `static/img/data/`, uploads the annotated image to Cloudinary, and reports the session values back through a `progress` dict that the controller copies into the session (also when a later step fails). `/xray/ajax/changeRange` re-runs only the detector on the session's saved file with a new confidence threshold, reusing the session's screening decision (`screen_prob`, `screen_pass`) — it depends on that session state. Local verification scripts live in `tests_local/` (gitignored); `tests_local/golden_routes.py` + `golden_diff.py` snapshot every route (status, body, session, DB) to diff before/after a refactor. The body-target, ratio and contour endpoints use torchxrayvision's PSPNet and write to `static/img/{body_target,new_body_target,ratio,upload_ratio,contours,upload_contours}/`; those folders and `static/img/data/` are gitignored (kept with `.gitkeep`; the 4 images referenced by `database/data/test.medical_record.json` stay tracked). The raw upload that `/xray` saves to `static/img/<filename>` is not ignored and shows up as untracked.
 
 ### Chat
 

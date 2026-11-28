@@ -1,6 +1,6 @@
 """Mô-đun 2 của hệ thống: YOLO26-S (Ultralytics) khoanh vùng 14 loại bất thường.
 
-infer() trả về đúng tuple 7 phần tử như my_yolov6.infer(), nên XrayController và template dùng được cả hai.
+infer() trả về đúng tuple 7 phần tử như my_yolov6.infer(), nên XrayService và template dùng được cả hai.
 YOLO26 là mô hình end-to-end (head one2one), không cần NMS: tham số iou_thres chỉ để giữ cùng chữ ký và bị bỏ qua.
 """
 import math

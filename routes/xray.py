@@ -1,5 +1,5 @@
 from flask import Blueprint, current_app
-from app.controllers.XrayController import XrayController
+from app.middlewares.XrayMiddleWare import XrayMiddleWare
 
 xray = Blueprint('xray', __name__)
 app = None
@@ -10,35 +10,35 @@ def load_data():
     global app;
     app = current_app
     print("Current app:",app)
-    return XrayController().load_data(app)
+    return XrayMiddleWare().load_data(app)
 
 # [POST, AJAX]
 @xray.route('/xray/ajax/changeRange', methods=['post'])
 def load_data_ajax():
     global app;
     app = current_app
-    return XrayController().load_data_ajax(app)
+    return XrayMiddleWare().load_data_ajax(app)
 
 @xray.route('/xray/proxy-image', methods=['get'])
 def sendImg():
-    return XrayController().sendImg();
+    return XrayMiddleWare().sendImg();
 
 @xray.route('/xray/saveRecord', methods=['post'])
 def saveRecord():
-    return XrayController().saveRecord();
+    return XrayMiddleWare().saveRecord();
 
 @xray.route('/xray/show_body_target', methods=['post'])
 def show_body_target():
-    return XrayController().show_body_target();
+    return XrayMiddleWare().show_body_target();
 
 @xray.route('/xray/upload_ratio', methods=['post'])
 def upload_ratio():
-    return XrayController().uploadRatio();
+    return XrayMiddleWare().uploadRatio();
 
 @xray.route('/xray/upload_contours', methods=['post'])
 def upload_contours():
-    return XrayController().uploadContours();
+    return XrayMiddleWare().uploadContours();
 
 @xray.route('/xray/combine_body_target', methods=['post'])
 def combine_body_target():
-    return XrayController().combine_body_target();
+    return XrayMiddleWare().combine_body_target();
