@@ -1,0 +1,371 @@
+/* Khung dashboard: navbar trên cùng, sidebar bên trái, vùng nội dung.
+
+   Trạng thái sidebar là một class trên <body> (do layout.js bật/tắt):
+     - màn rộng (>= 992px): mặc định mở rộng; .sidebar-collapsed thu về thanh icon.
+     - màn hẹp (< 992px):   mặc định là thanh icon; .sidebar-open mở ngăn kéo đè lên nội dung.
+   Các luật .collapsed / width % cũ trong base.css và responsive.css được ghi đè ở đây. */
+
+/* ---------- Trang ---------- */
+
+body.ui-dashboard {
+    background-color: var(--ui-bg);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: var(--ui-text-body);
+}
+
+/* Chỉ link chữ thường trong nội dung; link có class (nút, thẻ, mục sidebar, logo) tự quyết màu của mình */
+.ui-dashboard .content a:not([class]) {
+    color: var(--ui-primary);
+}
+
+/* ---------- Navbar ---------- */
+
+.ui-dashboard .ui-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    display: flex;
+    height: var(--ui-navbar-height);
+    background-color: var(--ui-surface);
+    border-bottom: 1px solid var(--ui-border);
+}
+
+/* Ô logo nằm trên cột sidebar, rộng bằng sidebar */
+.ui-dashboard #header-sidebar {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    width: var(--ui-sidebar-width) !important;
+    padding: 0 var(--ui-space-5);
+    background-color: var(--ui-navy-900);
+    transition: width var(--ui-transition);
+}
+
+.ui-dashboard .ui-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ui-dashboard .ui-brand img {
+    width: 36px;
+    height: 36px;
+}
+
+.ui-dashboard .ui-brand__name {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+
+.ui-dashboard #header-content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--ui-space-3);
+    width: auto !important;
+    padding: 0 var(--ui-space-5);
+    min-width: 0;
+}
+
+.ui-dashboard #toggleButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-muted);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.ui-dashboard #toggleButton:hover,
+.ui-dashboard .ui-icon-button:hover {
+    background-color: var(--ui-primary-soft);
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .ui-navbar__title {
+    margin: 0 auto 0 var(--ui-space-2);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--ui-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ui-dashboard .ui-icon-button {
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-muted);
+    cursor: pointer;
+}
+
+.ui-dashboard .ui-user {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    padding-left: var(--ui-space-3);
+    border-left: 1px solid var(--ui-border);
+}
+
+.ui-dashboard #navbar_user_img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ui-dashboard #navbar_username {
+    margin: 0;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ---------- Sidebar ---------- */
+
+.ui-dashboard .dashboard {
+    display: flex;
+    margin-top: var(--ui-navbar-height) !important;
+    min-height: calc(100vh - var(--ui-navbar-height));
+}
+
+.ui-dashboard #sidebar {
+    position: fixed;
+    top: var(--ui-navbar-height);
+    bottom: 0;
+    left: 0;
+    z-index: 1020;
+    width: var(--ui-sidebar-width) !important;
+    padding: var(--ui-space-4) var(--ui-space-3);
+    overflow-y: auto;
+    background-color: var(--ui-navy-900);
+    transition: width var(--ui-transition), transform var(--ui-transition);
+}
+
+.ui-dashboard .main-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    margin: 0;
+    padding: 0;
+}
+
+.ui-dashboard .main-sidebar__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    padding: 10px var(--ui-space-3);
+    border-left: 3px solid transparent;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-on-dark) !important;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ui-dashboard .main-sidebar__item:hover {
+    transform: none;   /* bỏ hiệu ứng phóng to của main.css */
+    background-color: var(--ui-navy-800);
+}
+
+.ui-dashboard .main-sidebar__item.is-active {
+    background-color: var(--ui-primary);
+    border-left-color: var(--ui-accent);
+    color: #fff !important;
+}
+
+.ui-dashboard .main-sidebar__item--icon {
+    flex: 0 0 24px;
+    width: 24px;
+    padding: 0 !important;
+    font-size: 1.125rem;
+    text-align: center;
+}
+
+.ui-dashboard .main-sidebar__para {
+    font-size: var(--ui-text-body);
+    font-weight: 500;
+}
+
+.ui-dashboard .main-sidebar__item--logout {
+    margin-top: var(--ui-space-4);
+    color: var(--ui-on-dark-muted) !important;
+}
+
+/* ---------- Vùng nội dung ---------- */
+
+.ui-dashboard .content {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    min-height: auto !important;
+    margin-left: var(--ui-sidebar-width);
+    padding: var(--ui-space-5);
+    transition: margin-left var(--ui-transition);
+}
+
+/* ---------- Thu gọn (màn rộng) ---------- */
+
+.ui-dashboard.sidebar-collapsed #header-sidebar,
+.ui-dashboard.sidebar-collapsed #sidebar {
+    width: var(--ui-sidebar-collapsed-width) !important;
+}
+
+.ui-dashboard.sidebar-collapsed #header-sidebar {
+    justify-content: center;
+    padding: 0;
+}
+
+.ui-dashboard.sidebar-collapsed .ui-brand__name,
+.ui-dashboard.sidebar-collapsed .main-sidebar__para {
+    display: none;
+}
+
+.ui-dashboard.sidebar-collapsed .main-sidebar__item {
+    justify-content: center;
+    padding: 10px 0;
+}
+
+.ui-dashboard.sidebar-collapsed .content {
+    margin-left: var(--ui-sidebar-collapsed-width);
+}
+
+/* ---------- Màn hẹp: thanh icon + ngăn kéo ---------- */
+
+@media (max-width: 991.98px) {
+    .ui-dashboard #header-sidebar,
+    .ui-dashboard #sidebar {
+        width: var(--ui-sidebar-collapsed-width) !important;
+    }
+
+    .ui-dashboard #header-sidebar {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .ui-dashboard .ui-brand__name,
+    .ui-dashboard .main-sidebar__para {
+        display: none;
+    }
+
+    .ui-dashboard .main-sidebar__item {
+        justify-content: center;
+        padding: 10px 0;
+    }
+
+    .ui-dashboard .content {
+        margin-left: var(--ui-sidebar-collapsed-width);
+        padding: var(--ui-space-4);
+    }
+
+    /* Ngăn kéo mở: sidebar rộng ra, đè lên nội dung */
+    .ui-dashboard.sidebar-open #sidebar,
+    .ui-dashboard.sidebar-open #header-sidebar {
+        width: var(--ui-sidebar-width) !important;
+    }
+
+    .ui-dashboard.sidebar-open #sidebar {
+        box-shadow: var(--ui-shadow-lg);
+    }
+
+    .ui-dashboard.sidebar-open #header-sidebar {
+        justify-content: flex-start;
+        padding: 0 var(--ui-space-5);
+    }
+
+    .ui-dashboard.sidebar-open .ui-brand__name {
+        display: inline;
+    }
+
+    /* Lớp phủ sau ngăn kéo: bấm vào để đóng (layout.js) */
+    .ui-dashboard .ui-sidebar-backdrop {
+        position: fixed;
+        inset: var(--ui-navbar-height) 0 0 0;
+        z-index: 1010;
+        background-color: var(--ui-overlay);
+    }
+
+    .ui-dashboard.sidebar-open .main-sidebar__para {
+        display: inline;
+    }
+
+    .ui-dashboard.sidebar-open .main-sidebar__item {
+        justify-content: flex-start;
+        padding: 10px var(--ui-space-3);
+    }
+
+    .ui-dashboard .ui-user {
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    .ui-dashboard #navbar_username {
+        display: none !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    /* điện thoại: chừa chỗ cho tên trang */
+    .ui-dashboard #navbar-bottom__icon--fullscreen {
+        display: none !important;
+    }
+}
+
+/* ---------- Tiêu đề trang (dùng chung cho Phase 2) ---------- */
+
+.ui-dashboard .ui-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-3);
+    margin-bottom: var(--ui-space-5);
+}
+
+.ui-dashboard .ui-page-title {
+    margin: 0;
+    font-size: var(--ui-text-page-title);
+    font-weight: 600;
+    color: var(--ui-text);
+}
+
+.ui-dashboard .ui-page-subtitle {
+    margin: var(--ui-space-1) 0 0;
+    color: var(--ui-muted);
+}
+
+/* ---------- Điện thoại (< 576px): bớt khoảng trống để nội dung dùng hết bề ngang ---------- */
+
+@media (max-width: 575.98px) {
+    .ui-dashboard .content {
+        padding: var(--ui-space-3);
+    }
+
+    .ui-dashboard .ui-page-header {
+        margin-bottom: var(--ui-space-4);
+    }
+
+    .ui-dashboard .ui-page-title {
+        font-size: 1.25rem;
+    }
+
+    .ui-dashboard .ui-page-header .btn {
+        width: 100%;
+    }
+}

@@ -1,91 +1,56 @@
-<div class="account d-flex flex-wrap w-100 p-5">
-    <div class="account-title col-lg-12 col-md-12 col-sm-12">
-        <h5 class="account-heading">User Management</h5>
-    </div>
-
-    <div class="user-btn col-lg-12 col-md-12 col-sm-12">
-        <button data-toggle="modal" data-target="#add-user" style="float: right;" class="btn btn-info">
-            <i class="fa-solid fa-user-plus"></i>
-            Add User
+{#- Trang Nhân viên: lưới thẻ nhân viên. data-* trên nút và .btn-show-details / .btn-show-details-delete
+    được static/js/pages/user.js đọc để điền modal sửa / xoá. -#}
+<div class="account ui-people">
+    <div class="ui-page-header">
+        <div>
+            <h2 class="ui-page-title">Quản lý nhân viên</h2>
+            <p class="ui-page-subtitle">Danh sách nhân viên và quyền của họ.</p>
+        </div>
+        <button data-toggle="modal" data-target="#add-user" type="button" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            Thêm nhân viên
         </button>
     </div>
 
-    <div class="w-100 p-3 pt-1">
-        <div class="row">
-            <div class="user-table pl-4 pr-4 col-lg-12 col-md-12 col-sm-12 d-flex flex-wrap" style="">
-                <div class="w-100 col-lg-12 col-md-12 col-sm-12 p-3 mt-3 mb-5 d-flex align-items-center"
-                    style="background-color: #fff; border-radius: 20px">
-                    <i class="fa-solid fa-circle-info mr-3" style="font-size: 18px;"></i>
-                    <h4 class="mb-0" style="font-size: 1.3rem;">Information table</h4>
-                </div>
+    <div class="ui-people__grid user-table">
+        {% for acc, user, role in zip_data %}
+        <article class="ui-card ui-person-card user-items">
+            <button type="button" data-id="{{user._user_id}}" data-name="{{user._name}}" data-toggle="modal"
+                data-target="#delete-user" class="ui-person-card__corner ui-person-card__corner--danger btn-show-details-delete"
+                title="Xoá nhân viên">
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                <span class="sr-only">Xoá {{user._name}}</span>
+            </button>
 
-                {% for acc, user, role in zip_data %}
+            <img class="ui-person-card__avatar" src="{{user._img_profile}}" id="profile-img" alt="">
+            <h3 class="ui-person-card__name">{{user._name}}</h3>
+            {#- tên quyền trong DB là tiếng Anh (Manager / Staff / Lock): hiển thị tiếng Việt, giữ nguyên dữ liệu -#}
+            <span class="badge badge-primary">{{ {'Manager': 'Quản lý', 'Staff': 'Nhân viên', 'Lock': 'Khoá'}.get(role._role_name, role._role_name) }}</span>
 
-                <div class="col-lg-3 col-md-6 user-items mb-5">
-                    <div class="user-items__inner p-4" style="background-color: #fff; border-radius: 20px">
-                        <div data-id="{{user._user_id}}" data-name="{{user._name}}" data-toggle="modal"
-                            data-target="#delete-user" class="user-items__delete mb-2 w-100 btn-show-details-delete"
-                            style="text-align: right;">
-                            <i class="fa-regular fa-circle-xmark" style="font-size: 25px; cursor: pointer;"></i>
-                        </div>
-                        <div class="user-items__img text-center">
-                            <!-- <label for="fileInput"> -->
-                            <img style="width: 80px; height: 80px; border-radius: 50%; object-fit:cover"
-                                src="{{user._img_profile}}" id="profile-img" alt="" srcset="">
-                            <!-- </label> -->
-                            <!-- <input type="file" style="display: none;" accept="image/*" name="fileImg" id="fileInput"> -->
-                        </div>
-                        <div class="user-items__info mt-2 text-center">
-                            <p class="text-dark" style="font-size: 18px;">{{user._name}}</p>
-                            <div class="">
-                                <p class="mb-2 bg-success w-25 m-auto text-light"
-                                    style="border-radius: 20px; font-size: 14px">{{role._role_name}}</p>
-                            </div>
-                            <p class="mb-2">{{user._dob}}</p>
-                            <a style="color: var(--bs-body-color);" href="tel:+84356779197">
-                                <p class="mb-2">{{user._phone}}</p>
-                            </a>
-                            <a style="color: var(--bs-body-color);" class="" href="mailto:tadat290903@gmail.com">
-                                <p class="mb-3">{{user._email}}</p>
-                            </a>
-                        </div>
+            <dl class="ui-person-card__facts">
+                <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i><span class="sr-only">Ngày sinh</span></dt><dd>{{user._dob}}</dd></div>
+                <div><dt><i class="fa-solid fa-phone" aria-hidden="true"></i><span class="sr-only">Số điện thoại</span></dt><dd><a href="tel:{{user._phone}}">{{user._phone}}</a></dd></div>
+                <div><dt><i class="fa-regular fa-envelope" aria-hidden="true"></i><span class="sr-only">Email</span></dt><dd><a href="mailto:{{user._email}}">{{user._email}}</a></dd></div>
+            </dl>
 
-                        <div class="user-items__btn text-center">
-                            <button data-name="{{user._name}}" data-dob="{{user._dob}}" data-phone="{{user._phone}}"
-                                data-email="{{user._email}}" data-gender="{{user._gender}}"
-                                data-user_id="{{user._user_id}}" data-acc_id="{{user._acc_id}}"
-                                data-img="{{user._img_profile}}" class="btn btn-primary btn-show-details"
-                                data-toggle="modal" data-target="#edit-user" type="submit">Edit Profile</button>
-                        </div>
-
-                    </div>
-                </div>
-
-                {% endfor %}
-
-                <nav style="" class="col-lg-12 col-md-12 col-sm-12" aria-label="Page navigation">
-                    <ul class="pagination justify-content-end">
-                        {% if pages > 1 %}
-                        <li class="page-item"><a class="page-link" href="/user/{{pages-1}}">Previous</a></li>
-                        {% endif %}
-
-                        {% for page_num in range(1, total_pages + 1) %}
-                        <li class="page-item {% if page_num == pages %} active {% endif %}"><a class="page-link"
-                                href="/user/{{page_num}}">{{ page_num }}</a></li>
-                        {% endfor %}
-
-                        {% if pages < total_pages %} <li class="page-item"><a class="page-link"
-                                href="/user/{{pages+1}}">Next</a></li>
-                            {% endif %}
-
-                    </ul>
-                </nav>
-
-            </div>
-        </div>
-
+            <button data-name="{{user._name}}" data-dob="{{user._dob}}" data-phone="{{user._phone}}"
+                data-email="{{user._email}}" data-gender="{{user._gender}}"
+                data-user_id="{{user._user_id}}" data-acc_id="{{user._acc_id}}"
+                data-img="{{user._img_profile}}" class="btn btn-outline-primary btn-block btn-show-details"
+                data-toggle="modal" data-target="#edit-user" type="button">Sửa hồ sơ</button>
+        </article>
+        {% endfor %}
     </div>
 
+    <nav class="ui-pagination" aria-label="Phân trang">
+        <ul class="pagination">
+            {% if pages > 1 %}<li class="page-item"><a class="page-link" href="/user/{{pages-1}}">Trước</a></li>{% endif %}
+            {% for page_num in range(1, total_pages + 1) %}
+            <li class="page-item{{ ' active' if page_num == pages }}"><a class="page-link" href="/user/{{page_num}}">{{ page_num }}</a></li>
+            {% endfor %}
+            {% if pages < total_pages %}<li class="page-item"><a class="page-link" href="/user/{{pages+1}}">Sau</a></li>{% endif %}
+        </ul>
+    </nav>
 </div>
 
 <!--    add modal -->
@@ -96,7 +61,7 @@
 
                 <!-- Modal Header -->
                 <div class="modal-header">
-                    <h5 class="modal-title">Add User</h5>
+                    <h5 class="modal-title">Thêm nhân viên</h5>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
 
@@ -104,17 +69,17 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <div class="form-group">
-                            <label for="full_name_add">Full name</label>
+                            <label for="full_name_add">Họ và tên</label>
                             <input class="form-control" type="text" name="full_name_add" id="full_name_add"
-                                placeholder="Full name" required>
+                                placeholder="Họ và tên" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="gender_add">Gender</label>
+                            <label for="gender_add">Giới tính</label>
                             <select class="form-control" name="gender_add" id="gender_add" required>
-                                <option value="">--Choose gender--</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Male">Nam</option>
+                                <option value="Female">Nữ</option>
                             </select>
                         </div>
 
@@ -125,14 +90,14 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="dob_add">Birthday</label>
+                            <label for="dob_add">Ngày sinh</label>
                             <input class="form-control" type="date" name="dob_add" id="dob_add" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="phone_add">Phone number</label>
+                            <label for="phone_add">Số điện thoại</label>
                             <input class="form-control" type="number" name="phone_add" id="phone_add"
-                                placeholder="Phone number" required>
+                                placeholder="Số điện thoại" required>
                         </div>
                     </div>
                 </div>
@@ -147,8 +112,8 @@
                 <!-- Modal footer -->
                 <div class="modal-footer">
 
-                    <button id="btn_add" class="btn btn-primary">Submit</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                    <button id="btn_add" class="btn btn-primary">Xác nhận</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Huỷ</button>
                 </div>
             </form>
         </div>
@@ -164,7 +129,7 @@
 
                 <!-- Modal Header -->
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit User</h5>
+                    <h5 class="modal-title">Sửa nhân viên</h5>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
 
@@ -177,17 +142,17 @@
                         <input type="hidden" name="img_edit" id="img_edit">
 
                         <div class="form-group">
-                            <label for="full_name_edit">Full name</label>
+                            <label for="full_name_edit">Họ và tên</label>
                             <input class="form-control" type="text" name="full_name_edit" id="full_name_edit"
-                                placeholder="Full name" required>
+                                placeholder="Họ và tên" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="gender_edit">Gender</label>
+                            <label for="gender_edit">Giới tính</label>
                             <select class="form-control" name="gender_edit" id="gender_edit" required>
-                                <option value="">--Choose gender--</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Male">Nam</option>
+                                <option value="Female">Nữ</option>
                             </select>
                         </div>
 
@@ -198,18 +163,18 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="dob_edit">Birthday</label>
+                            <label for="dob_edit">Ngày sinh</label>
                             <input class="form-control" type="date" name="dob_edit" id="dob_edit" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="phone_edit">Phone number</label>
+                            <label for="phone_edit">Số điện thoại</label>
                             <input class="form-control" type="number" name="phone_edit" id="phone_edit"
-                                placeholder="Phone number" required>
+                                placeholder="Số điện thoại" required>
                         </div>
 
                         <!-- <div class="form-group">
-                                <label for="avatar_edit">Avatar</label>
+                                <label for="avatar_edit">Ảnh đại diện</label>
                                 <input type="file" name="avatar_edit" id="avatar_edit" class="form-control">
                             </div> -->
                     </div>
@@ -224,8 +189,8 @@
 
                 <!-- Modal footer -->
                 <div class="modal-footer">
-                    <button type="submit" id="btn_edit" class="btn btn-primary">Submit</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btn_edit" class="btn btn-primary">Xác nhận</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Huỷ</button>
                 </div>
             </form>
         </div>
@@ -241,7 +206,7 @@
 
                 <!-- Modal Header -->
                 <div class="modal-header">
-                    <h4 class="modal-title">Delete User</h4>
+                    <h4 class="modal-title">Xoá nhân viên</h4>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
 
@@ -266,8 +231,8 @@
 
                 <!-- Modal footer -->
                 <div class="modal-footer">
-                    <button type="submit" id="btn-delete" class="btn btn-primary">Delete</button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btn-delete" class="btn btn-danger">Xoá</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Huỷ</button>
                 </div>
             </form>
         </div>

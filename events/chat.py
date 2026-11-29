@@ -5,6 +5,17 @@ import redis
 
 admin_sid = None
 redis_store = redis.StrictRedis(host='host.docker.internal', port=6379, decode_responses=True)
+
+
+def is_staff():
+    """Socket này thuộc một nhân viên đã đăng nhập (session cookie của trang /chat)."""
+    return 'account' in session and bool(session.get('user_id'))
+
+
+def reject_not_staff():
+    emit('error', {'message': 'Bạn cần đăng nhập để dùng chức năng này'}, to=request.sid)
+
+
 def chat_events(socketio):
     @socketio.on('connect')
     def handle_connect():
@@ -13,6 +24,9 @@ def chat_events(socketio):
         # if 'user_sid' not in session:
         #     session['user_sid'] = {}
         if user_type == 'admin':
+            # admin_room nhận mọi tin của bệnh nhân: chỉ nhân viên đã đăng nhập mới được vào
+            if not is_staff():
+                return False
             admin_sid = request.sid
             # print('hi world admin')
             join_room('admin_room')
@@ -40,35 +54,36 @@ def chat_events(socketio):
 
     @socketio.on('message to client')
     def message_to_client(data):
-        patient_id = data['patient_id']
-        user_id = data['user_id']
+        if not is_staff():
+            return reject_not_staff()
         patient_request_id = data['patient_request_id']
         chat_content = data['chat_content']
 
         datas = {
-            'patient_id': patient_id,
-            'user_id': user_id,
+            'patient_id': data['patient_id'],
+            'user_id': session['user_id'],   # người gửi lấy theo phiên đăng nhập, không theo client
             'chat_content': chat_content,
-            'patient_request_id': (patient_request_id),
+            'patient_request_id': patient_request_id,
         }
         result = ChatMiddleware().message_to_client(datas)
-        chat_data = result['data'][0]
-        chat_data_PID = chat_data['patient_id']['PID']
+        if not result['status']:
+            emit('error', {'message': result['msg']}, to=request.sid)
+            return
 
+        chat_data = result['data'][0]
         if patient_request_id == '-1':
-            redis_patient_request = redis_store.get(chat_data_PID)
+            redis_patient_request = redis_store.get(chat_data['patient_id']['PID'])
             if redis_patient_request:
                 datas['patient_request_id'] = redis_patient_request
                 patient_request_id = redis_patient_request
 
-        if result['status']:
-            emit('load current admin chat', {'message': result['msg'], 'data': result['data'][0], 'raw_data': datas, 'from': request.sid}, to='admin_room')
-            emit('message from admin', {'message': chat_content, 'data': result['data'][0]}, to=patient_request_id)
-        else:
-            emit('error', {'message': result['msg']}, room=request.sid)
+        emit('load current admin chat', {'message': result['msg'], 'data': chat_data, 'raw_data': datas, 'from': request.sid}, to='admin_room')
+        emit('message from admin', {'message': chat_content, 'data': result['patient_view']}, to=patient_request_id)
 
     @socketio.on('click patient chat')
     def click_patient_chat(data):
+        if not is_staff():
+            return reject_not_staff()
         patient_id = data['patient_id']
         patient_request_id = data['patient_request_id']
         datas = {

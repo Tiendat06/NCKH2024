@@ -31,14 +31,30 @@ class ChatService:
             'latest_chat': latest_chat,
         }
 
+    @staticmethod
+    def patient_view(chat):
+        """Phần một tin nhắn được gửi cho bệnh nhân (trang công khai, chỉ cần PID).
+
+        ChatModel trả kèm cả document patient và document user của nhân viên (email, số điện thoại, ...):
+        bệnh nhân chỉ cần nội dung, thời gian và tin đó do ai gửi (user_id rỗng = bệnh nhân).
+        """
+        staff = chat.get('user_id')
+        return {
+            'content': chat.get('content'),
+            'created_at': chat.get('created_at'),
+            'user_id': staff.get('user_id', '') if isinstance(staff, dict) else (staff or ''),
+        }
+
     def handleUserLogin(self, PID):
         patient = self.patient_model.getPatientByPID(PID)
+        if not patient:
+            return {'status': False, 'msg': 'Không tìm thấy bệnh nhân'}
         patient_id = patient.get('patient_id')
         patient_chats = self.chat_model.getAllPatientChat(patient_id)
         if patient_chats:
             return {
                 'status': True,
-                'patient_chats': patient_chats,
+                'patient_chats': [self.patient_view(chat) for chat in patient_chats],
                 'msg': 'Load patient chat successfully'
             }
         return {
@@ -51,7 +67,8 @@ class ChatService:
         patient_id = data['patient_id']
         user_id = data['user_id']
         chat_content = data['chat_content']
-        patient_request_id = data['patient_request_id']
+        if not self.patient_model.getPatientById(patient_id):
+            return {'status': False, 'msg': 'Không tìm thấy bệnh nhân'}
         chat_id = self.chat_model.AUTO_CHAT_ID()
 
         chatData = {
@@ -69,6 +86,7 @@ class ChatService:
             return {
                 'status': True,
                 'data': newestChatByPatientId,
+                'patient_view': self.patient_view(newestChatByPatientId[0]),
                 'msg': 'Send message from admin successfully'
             }
         return {
@@ -80,6 +98,8 @@ class ChatService:
         PID = data['PID']
         message = data['message']
         patient = self.patient_model.getPatientByPID(PID)
+        if not patient:
+            return {'status': False, 'msg': 'Không tìm thấy bệnh nhân'}
         chat_id = self.chat_model.AUTO_CHAT_ID()
         chatData = {
             'chat_id': chat_id,

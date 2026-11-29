@@ -1,0 +1,84 @@
+/* Trang Nhân viên (templates/user/user.html) và Bệnh nhân (templates/patient/patient.html): lưới thẻ người. */
+
+.ui-dashboard .ui-people__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--ui-space-4);
+}
+
+.ui-dashboard .ui-person-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-2);
+    text-align: center;
+}
+
+/* Nút nhỏ ở góc thẻ: xoá (nhân viên) hoặc xem hồ sơ khám (bệnh nhân) */
+.ui-dashboard .ui-person-card__corner {
+    position: absolute;
+    top: var(--ui-space-3);
+    right: var(--ui-space-3);
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--ui-primary-soft);
+    color: var(--ui-primary);
+    cursor: pointer;
+}
+
+.ui-dashboard .ui-person-card__corner--danger {
+    background-color: var(--ui-danger-soft);
+    color: var(--ui-danger);
+}
+
+.ui-dashboard .ui-person-card__avatar {
+    width: 80px;
+    height: 80px;
+    margin-top: var(--ui-space-2);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ui-dashboard .ui-person-card__name {
+    margin: 0;
+    font-size: var(--ui-text-card-title);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-person-card__facts {
+    width: 100%;
+    margin: var(--ui-space-2) 0 var(--ui-space-3);
+    font-size: var(--ui-text-small);
+    text-align: left;
+}
+
+.ui-dashboard .ui-person-card__facts > div {
+    display: flex;
+    gap: var(--ui-space-2);
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--ui-border);
+}
+
+.ui-dashboard .ui-person-card__facts dt {
+    flex: 0 0 18px;
+    color: var(--ui-muted);
+    font-weight: 400;
+}
+
+.ui-dashboard .ui-person-card__facts dd {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-dashboard .ui-person-card__facts a {
+    color: var(--ui-text);
+}
+
+.ui-dashboard .ui-person-card .btn-block {
+    margin-top: auto;
+}

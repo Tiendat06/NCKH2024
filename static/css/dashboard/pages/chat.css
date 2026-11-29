@@ -1,0 +1,132 @@
+/* Trang Tin nhắn (templates/chat/chat.html): danh sách cuộc trò chuyện bên trái, khung chat bên phải.
+   Ghi đè phần màu của main.css trong phạm vi dashboard; bố cục cột giữ nguyên. */
+
+.ui-dashboard .ui-chat .chat-inner {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+}
+
+.ui-dashboard .ui-chat .chat-contact,
+.ui-dashboard .ui-chat .chat-content {
+    /* trừ navbar, tiêu đề trang (~80px) và padding trên dưới của vùng nội dung */
+    height: calc(100vh - var(--ui-navbar-height) - 80px - 2 * var(--ui-space-5));
+    min-height: 480px;
+}
+
+.ui-dashboard .ui-chat .chat-contact {
+    border-right-color: var(--ui-border);
+}
+
+.ui-dashboard .ui-chat .chat-contact__header h4 {
+    font-size: var(--ui-text-card-title);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-chat .chat-contact__item:hover {
+    background-color: var(--ui-primary-soft);
+}
+
+.ui-dashboard .ui-chat .chat-contact__item img {
+    width: 48px;
+    height: 48px;
+    border-color: var(--ui-primary-soft);
+}
+
+.ui-dashboard .ui-chat .chat-contact__item h6 {
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-chat .chat-contact__content,
+.ui-dashboard .ui-chat .chat-contact__item p {
+    color: var(--ui-muted);
+    font-size: var(--ui-text-small);
+}
+
+/* Khung chat: đầu (bệnh nhân) — tin nhắn (co giãn, tự cuộn) — ô nhập, xếp theo cột.
+   main.css dùng flex-wrap cho .chat-content, khi có chiều cao cố định thì các hàng bị kéo giãn đều. */
+.ui-dashboard .ui-chat .chat-content {
+    flex-direction: column;
+    flex-wrap: nowrap;
+}
+
+.ui-dashboard .ui-chat .chat-content > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+
+.ui-dashboard .ui-chat .chat-content__item-img {
+    align-items: center;
+    padding: var(--ui-space-3) var(--ui-space-5);
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.ui-dashboard .ui-chat .chat-content__item-img h6 {
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-chat .chat-content__msg {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    align-content: flex-start;
+    background-color: var(--ui-bg);
+}
+
+/* Tin nhắn của bệnh nhân: nền trắng; tin của nhân viên (được JS / template đặt float: right): nền navy */
+.ui-dashboard .ui-chat .chat-content__item {
+    max-width: 70%;
+    border: 1px solid var(--ui-border);
+    border-radius: 14px 14px 14px 4px;
+    color: var(--ui-text);
+}
+
+.ui-dashboard .ui-chat .chat-content__item[style*="float"] {
+    border-color: var(--ui-primary);
+    border-radius: 14px 14px 4px 14px;
+    background-color: var(--ui-primary);
+    color: #fff;
+}
+
+.ui-dashboard .ui-chat .chat-text__inp {
+    padding-right: 52px;   /* chừa chỗ cho nút gửi đặt chồng ở mép phải */
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+}
+
+.ui-dashboard .ui-chat .chat-text__icon-send {
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-primary);
+    cursor: pointer;
+}
+
+/* Màn hẹp: danh sách cuộc trò chuyện ở trên (thấp, tự cuộn), khung chat ở dưới */
+@media (max-width: 767.98px) {
+    .ui-dashboard .ui-chat .chat-inner {
+        flex-direction: column;
+    }
+
+    .ui-dashboard .ui-chat .chat-contact,
+    .ui-dashboard .ui-chat .chat-content {
+        flex: 0 0 auto;
+        max-width: 100%;
+        border-right: 0;
+    }
+
+    .ui-dashboard .ui-chat .chat-contact {
+        height: auto;
+        max-height: 180px;
+        min-height: 0;
+        overflow-y: auto;
+        border-bottom: 1px solid var(--ui-border);
+    }
+
+    .ui-dashboard .ui-chat .chat-content {
+        height: 70vh;
+        min-height: 420px;
+    }
+}

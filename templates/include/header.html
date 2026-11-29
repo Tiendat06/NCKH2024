@@ -1,53 +1,64 @@
+{#- Phần <head> dùng chung. Dashboard nhân viên là các trang có content == 'index' (index.html truyền biến này);
+    trang công khai (home, log/*, error) không có nó và giữ nguyên giao diện cũ, gồm cả theme eduport. -#}
+{%- from 'include/page_meta.html' import page_title as title_of -%}
+{%- set is_dashboard = content == 'index' -%}
+{%- set title_text = title_of(page) if is_dashboard else '' -%}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ 'vi' if is_dashboard else 'en' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="{{url_for('static', filename='img/website_icon_2.jpg')}}" type="image/x-icon">
-    <!-- <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap&subset=vietnamese" rel="stylesheet"> -->
+    <title>{{ title_text ~ ' · ' if title_text }}X-Ray Clinic</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/website_icon_2.jpg') }}" type="image/x-icon">
+
+    <!-- Thư viện dùng chung -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSC1YmyruXifcj/KFRWoC561YpHpc5Jtzgvbuzx5VozKpWvQ+4nXhPdFgmx8xqexRcpAglTj9sIBWINXa8x5w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
 
-    	<!-- Google Font -->
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {% if is_dashboard %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+    {% else %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins">
-    	<!-- Plugins CSS -->
+    <!-- Theme của trang công khai (W7: giữ nguyên, dashboard không nạp) -->
+    <link rel="stylesheet" href="https://eduport.webestica.com/assets/vendor/tiny-slider/tiny-slider.css">
+    <link rel="stylesheet" href="https://eduport.webestica.com/assets/vendor/glightbox/css/glightbox.css">
+    <link rel="stylesheet" href="https://eduport.webestica.com/assets/css/style.css">
+    {% endif %}
 
-    <link rel="stylesheet" type="text/css" href="https://eduport.webestica.com/assets/vendor/tiny-slider/tiny-slider.css">
-	<link rel="stylesheet" type="text/css" href="https://eduport.webestica.com/assets/vendor/glightbox/css/glightbox.css">
-
-    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script> -->
-
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.slim.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-
-    <!-- <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script> -->
-
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
-    	
-    <!-- Theme CSS -->
-	<link rel="stylesheet" type="text/css" href="https://eduport.webestica.com/assets/css/style.css">
-    	
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-7N7LGGGWT1"></script>
-
-    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='font/fontawesome/css/all.min.css') }}"> -->
+    <!-- CSS của app -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    {% if is_dashboard %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/compat.css') }}">
+    {%- set page_css = {'index': 'home', 'xray': 'xray', 'account': 'account', 'user': 'people', 'patient': 'people',
+                       'user_profile': 'profile', 'chat': 'chat'}.get(page) %}
+    {% if page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/pages/' ~ page_css ~ '.css') }}">
+    {% endif %}
+    {% endif %}
 
-    <script type="text/javascript" src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
-
-
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js" integrity="sha512-8ExARjWWkIllMlNzVg7JKq9RKWPlJABQUNq6YvAjE/HobctjH/NA+bSiDMDvouBVjp4Wwnf1VP1OEv7Zgjtuxw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <title>Document</title>
+    <!-- JS: một jQuery bản đầy đủ, rồi Bootstrap (bundle đã có Popper) để plugin gắn đúng vào jQuery đó -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js" integrity="sha512-8ExARjWWkIllMlNzVg7JKq9RKWPlJABQUNq6YvAjE/HobctjH/NA+bSiDMDvouBVjp4Wwnf1VP1OEv7Zgjtuxw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="{{ url_for('static', filename='js/shared/utils.js') }}"></script>
+    {#- JS theo trang: mỗi trang chỉ nạp module của nó (trước đây mọi thứ nằm chung trong main.js) #}
+    {%- set page_js = {'xray': 'xray', 'user': 'user', 'patient': 'patient', 'user_profile': 'profile', 'chat': 'chat'}.get(page) if is_dashboard
+                      else ('home' if content == 'home' else none) %}
+    {% if is_dashboard %}
+    <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+    {% endif %}
+    {% if page_js %}
+    <script src="{{ url_for('static', filename='js/pages/' ~ page_js ~ '.js') }}"></script>
+    {% endif %}
 </head>

@@ -1,254 +1,64 @@
-    <div class="diagram w-100">
-        <div class="lung-xray d-flex flex-wrap justify-content-start align-items-center p-5">
-            <div class="lung-xray-items col-lg-3 col-md-12 col-sm-12 mb-3">
-                <div class="lung-xray-info--inner d-flex flex-wrap p-3" style="background-color: #fff; border-radius: 20px">
-                    <div class="lung-xray-info__chart col-lg-2 col-md-2 col-sm-2">
-                        <div class="lung-xray-chart--info bg-light d-flex align-items-end" style="width: 8px; height: 100%; overflow:hidden; border-radius: 20px;">
-                            <div class="lung-xray-chart--info--inner bg-success" style="width: 8px; height: 70%; border-radius: 20px">
-                            
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="lung-xray__info col-lg-10 col-md-10 col-sm-10">
-                        <p style="font-size: 1.0rem;" class="lung-xray__date mb-0 pb-3">10 Feb, 2024</p>
-                        <p style="font-size: 1.1rem;" class="lung-xray__name mb-0 pb-1 text-dark">Lung Opacity</p>
-                        <p style="font-size: 1.0rem;" class="lung-xray__symptom mb-0 pb-1">Ongoing treatment</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lung-xray-items col-lg-3 col-md-12 col-sm-12 mb-3">
-                <div class="lung-xray-info--inner d-flex flex-wrap p-3" style="background-color: #fff; border-radius: 20px">
-                    <div class="lung-xray-info__chart col-lg-2 col-md-2 col-sm-2">
-                        <div class="lung-xray-chart--info bg-light d-flex align-items-end" style="width: 8px; height: 100%; overflow:hidden; border-radius: 20px;">
-                            <div class="lung-xray-chart--info--inner bg-warning" style="width: 8px; height: 46%; border-radius: 20px">
-                            
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="lung-xray__info col-lg-10 col-md-10 col-sm-10">
-                        <p style="font-size: 1.0rem;" class="lung-xray__date mb-0 pb-3">10 Jan, 2024</p>
-                        <p style="font-size: 1.1rem;" class="lung-xray__name mb-0 pb-1 text-dark">Pleural thickening</p>
-                        <p style="font-size: 1.0rem;" class="lung-xray__symptom mb-0 pb-1">Examination</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lung-xray-items col-lg-3 col-md-12 col-sm-12 mb-3">
-                <div class="lung-xray-info--inner d-flex flex-wrap p-3" style="background-color: #fff; border-radius: 20px">
-                    <div class="lung-xray-info__chart col-lg-2 col-md-2 col-sm-2">
-                        <div class="lung-xray-chart--info bg-light d-flex align-items-end" style="width: 8px; height: 100%; overflow:hidden; border-radius: 20px;">
-                            <div class="lung-xray-chart--info--inner bg-danger" style="width: 8px; height: 83%; border-radius: 20px">
-                            
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="lung-xray__info col-lg-10 col-md-10 col-sm-10">
-                        <p style="font-size: 1.0rem;" class="lung-xray__date mb-0 pb-3">10 Jan, 2024</p>
-                        <p style="font-size: 1.1rem;" class="lung-xray__name mb-0 pb-1 text-dark">Pleural effusion</p>
-                        <p style="font-size: 1.0rem;" class="lung-xray__symptom mb-0 pb-1">Incurable</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lung-xray-items col-lg-3 col-md-12 col-sm-12 mb-3">
-                <div class="lung-xray-info--inner d-flex flex-wrap p-3" style="background-color: #fff; border-radius: 20px">
-                    <div class="lung-xray-info__chart col-lg-2 col-md-2 col-sm-2">
-                        <div class="lung-xray-chart--info bg-light d-flex align-items-end" style="width: 8px; height: 100%; overflow:hidden; border-radius: 20px;">
-                            <div class="lung-xray-chart--info--inner bg-primary" style="width: 8px; height: 33%; border-radius: 20px">
-                            
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="lung-xray__info col-lg-10 col-md-10 col-sm-10">
-                        <p style="font-size: 1.0rem;" class="lung-xray__date mb-0 pb-3">10 Jan, 2024</p>
-                        <p style="font-size: 1.1rem;" class="lung-xray__name mb-0 pb-1 text-dark">ILD</p>
-                        <p style="font-size: 1.0rem;" class="lung-xray__symptom mb-0 pb-1">Ongoing treatment</p>
-                    </div>
-                </div>
-            </div>
-            
-        </div>
-
-        <div class="piechart p-5 mb-3 pb-0 d-flex flex-wrap justify-content-center">
-            <div class="personality mb-4" style="width: 30%;">
-                <div style="" class="personality__background">
-
-                </div>
-
-                <div class="personality__img text-center position-relative" style="z-index: 99; transform:translateY(-40px); width: 80%">
-                    <img class="" id="dashboard_userimg" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--main-color-update)" src="{{url_for('static', filename='img/user_profile.png')}}" alt="" srcset="">
-                </div>
-
-                <div style="" class="personality__info--details pt-5 text-center">
-                    <div class="personality__info--name">
-                        <h5 style="color: #5d5d5d;" id="dashboard-username">Jake Johnson</h5>
-                    </div>
-
-                    <div class="personality__info--position d-flex justify-content-center">
-                        <p style="border-radius: 20px" class="w-25 bg-success text-light">Doctor</p>
-                    </div>
-
-                    <div style="border-bottom: 0.5px solid #ccc; width: 90%; margin:auto" class="personality-description text-center">
-                        <p class="personality-description__para" style="">Lorem ipsum dolor sit, amet consectetur adipisicing elit. Delectus alias magnam quis voluptate sequi error ad. Odit ad, assumenda beatae similique amet saepe! Nisi explicabo modi nulla, dicta optio cumque.</p>
-                    </div>
-
-                    <div class="personality__active d-flex pt-4 flex-wrap justify-content-around">
-                        <div class="personality__operation">
-                            <h6 style="color: #5d5d5d;">Operation</h6>
-                            <p class="mb-0">3550</p>
-                        </div>
-
-                        <div class="personality__rating">
-                            <h6 style="color: #5d5d5d;">Rating</h6>
-                            <p class="mb-0">4.5</p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            
-            <div id="pie-chart" style="height: 400px; width: 70%; float: left" class="pie_chart"></div>
-    
-        </div>
-    
-        <div class="column-chart p-5 pt-0 d-flex flex-wrap justify-content-center">
-            <div class="piechart-title w-100 mb-4">
-                <!-- <p style="font-size: 1.8rem;" class="text-center">
-                    Rate chart of lung-related diseases
-                </p> -->
-            </div>
-    
-            <div id="column-chart" class="column_chart" style="height: 400px; width: 70%; float: left;"></div>
-    
-            <div class="patient-progress d-flex flex-wrap justify-content-end" style="width: 30%; height: 400px;">
-                <div class="patient-progress--info overflow-scroll p-3 h-100" style="width: 90%; background-color: #fff; border-radius:20px">
-                    <div class="patient-progress__title mb-3 pb-3" style="width: 100%; border-bottom: 0.5px solid #ccc">
-                        <h6 class="mb-0">Patient Progress</h6>
-                    </div>
-    
-                    <ul class="patient-progress__list list-unstyled" style="width: 100%;">
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Bud Jet</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">30%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Mary Chain</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">42%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Jacky Style</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">12%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Jessica Doan</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">58%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Philip Hasah</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">96%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Max Brown</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">86%</p>
-                        </li>
-
-                        <li class="patien-progress__item d-flex flex-wrap align-items-center justify-content-between">
-                            <p>Geogre Reobert</p>
-                            <p style="border-radius: 10px;" class="bg-success text-light p-1">73%</p>
-                        </li>
-    
-                    </ul>
-                </div>
-
-            </div>
-
+{#- Trang chủ dashboard: lời chào + lối tắt tới các việc thường làm.
+    Không còn số liệu giả (W3). Tên và ảnh được layout.js điền vào #dashboard-username, #dashboard_userimg. -#}
+{%- set shortcuts = [
+    {'href': '/xray',         'icon': 'fa-solid fa-x-ray',        'title': 'Phân tích X-quang',
+     'text': 'Tải ảnh phim lên, xem kết quả sàng lọc và vùng nghi bất thường.'},
+    {'href': '/patient',      'icon': 'fa-solid fa-hospital-user', 'title': 'Bệnh nhân',
+     'text': 'Tra cứu thông tin và hồ sơ khám của bệnh nhân.'},
+    {'href': '/chat',         'icon': 'fa-regular fa-comment',     'title': 'Tin nhắn',
+     'text': 'Trả lời câu hỏi của bệnh nhân theo thời gian thực.'},
+    {'href': '/user/profile', 'icon': 'fa-solid fa-gear',          'title': 'Cài đặt',
+     'text': 'Cập nhật hồ sơ cá nhân và đổi mật khẩu.'},
+] -%}
+<section class="ui-home">
+    <div class="ui-card ui-home__welcome">
+        <img id="dashboard_userimg" class="ui-home__avatar"
+             src="{{ session.get('user_img') or url_for('static', filename='img/user_profile.png') }}" alt="Ảnh đại diện">
+        <div>
+            <p class="ui-home__greeting">Xin chào,</p>
+            <h2 id="dashboard-username" class="ui-home__name">{{ session.get('user_name') or '' }}</h2>
+            <p class="ui-home__hint">Chọn một việc bên dưới để bắt đầu.</p>
         </div>
     </div>
-    
-    
 
-<script type="text/javascript">
-    window.onload = function () {
-    var pie_chart = new CanvasJS.Chart("pie-chart", {
-        exportEnabled: true,
-        animationEnabled: true,
-        title: {
-            text: "Rate chart of lung-related diseases"
-        },
-        legend: {
-          /*verticalAlign: "center",
-          horizontalAlign: "right",*/
-          //markerMargin: 50,
-        },
-        data: [{
-            type: "pie",
-            horizontalAlign: "left",
-            showInLegend: true,
-            legendText: "{label}",
-            toolTipContent: "<b>{label}</b>: {y}%",
-            dataPoints: [
-            { label: "Aortic enlargement", y: 12, color: "#8366b4" },
-            { label: "Atelectasis", y: 8, color: "#5361b5" },
-            { label: "Calcification", y: 3, color: "#5188ca" },
-            { label: "Cardiomegaly", y: 7, color: "#02afae" },
-            { label: "Consolidation", y: 6, color: "#36c590" },
-            { label: "ILD", y: 10, color: "#a1d97d" },
-            { label: "Infiltration", y: 5, color: "#fcf471" },
-            { label: "Lung Opacity", y: 11, color: "#fdc667" },
-            { label: "Nodule/Mass", y: 9, color: "#ffa566" },
-            { label: "Other lesion", y: 2, color: "#fe876f" },
-            { label: "Pleural effusion", y: 10, color: "#ff7168" },
-            { label: "Pleural thickening", y: 7, color: "#c978b8" },
+    <div class="ui-home__shortcuts">
+        {% for item in shortcuts %}
+        <a href="{{ item.href }}" class="ui-card ui-shortcut">
+            <span class="ui-shortcut__icon"><i class="{{ item.icon }}" aria-hidden="true"></i></span>
+            <span class="ui-shortcut__title">{{ item.title }}</span>
+            <span class="ui-shortcut__text">{{ item.text }}</span>
+        </a>
+        {% endfor %}
+    </div>
 
-            ]
-        }]
-    });
-
-        pie_chart.render();
-
-    var column_chart = new CanvasJS.Chart("column-chart", {
-        exportEnabled: true,
-        animationEnabled: true,
-        title: {
-            text: "Rate chart of lung-related diseases"
-        },
-            /*axisY: {
-              title: "Sales in USD"
-            },
-            legend: {
-              verticalAlign: "center",
-              horizontalAlign: "right"
-            },*/
-        data: [{
-            type: "column",
-
-            dataPoints: [
-            { label: "Aortic enlargement", y: 12, color: "#8366b4" },
-            { label: "Atelectasis", y: 8, color: "#5361b5" },
-            { label: "Calcification", y: 3, color: "#5188ca" },
-            { label: "Cardiomegaly", y: 7, color: "#02afae" },
-            { label: "Consolidation", y: 6, color: "#36c590" },
-            { label: "ILD", y: 10, color: "#a1d97d" },
-            { label: "Infiltration", y: 5, color: "#fcf471" },
-            { label: "Lung Opacity", y: 11, color: "#fdc667" },
-            { label: "Nodule/Mass", y: 9, color: "#ffa566" },
-            { label: "Other lesion", y: 2, color: "#fe876f" },
-            { label: "Pleural effusion", y: 10, color: "#ff7168" },
-            { label: "Pleural thickening", y: 7, color: "#c978b8" },
-            ]
-       }]
-    });
-    
-    column_chart.render();
-}
-</script>
+    {#- Mô tả đúng luồng đang chạy (app/services/XrayService.py), không có số liệu -#}
+    <div class="ui-card ui-home__flow">
+        <h3 class="ui-card__title">Cách hệ thống phân tích một ảnh X-quang</h3>
+        <ol class="ui-home__steps">
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">1</span>
+                <div>
+                    <p class="ui-home__step-title">Sàng lọc</p>
+                    <p class="ui-home__step-text">Mô hình EfficientNet-B2 đánh giá ảnh có dấu hiệu bất thường hay không.
+                        Ảnh được kết luận bình thường sẽ dừng ở bước này.</p>
+                </div>
+            </li>
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">2</span>
+                <div>
+                    <p class="ui-home__step-title">Khoanh vùng</p>
+                    <p class="ui-home__step-text">Với ảnh nghi bất thường, mô hình YOLO26 khoanh vùng và gọi tên 14 loại tổn thương.
+                        Thanh trượt "Ngưỡng tin cậy" quyết định vùng nào được hiển thị.</p>
+                </div>
+            </li>
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">3</span>
+                <div>
+                    <p class="ui-home__step-title">Bác sĩ xác nhận</p>
+                    <p class="ui-home__step-text">Bác sĩ xem lại, chỉnh khung và ghi chú nếu cần, rồi lưu kết quả vào hồ sơ khám
+                        của bệnh nhân. Kết quả AI chỉ để tham khảo.</p>
+                </div>
+            </li>
+        </ol>
+    </div>
+</section>

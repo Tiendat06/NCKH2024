@@ -1,0 +1,84 @@
+/* Trang Cài đặt (templates/user/user_profile.html): hồ sơ cá nhân và đổi mật khẩu.
+   Mỗi thẻ chia 2 cột: cột trái (ảnh đại diện / gợi ý), cột phải là form — dùng hết chiều ngang màn rộng. */
+
+.ui-dashboard .ui-profile__tabs {
+    gap: var(--ui-space-2);
+}
+
+.ui-dashboard .ui-profile__tabs .nav-link {
+    padding: 8px 16px;
+}
+
+.ui-dashboard .ui-profile__card {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-areas:
+        "aside title"
+        "aside form";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--ui-space-6);
+    padding: var(--ui-space-5);
+}
+
+.ui-dashboard .ui-profile__card > .user-profile__title { grid-area: title; }
+.ui-dashboard .ui-profile__card > form { grid-area: form; align-content: flex-start; }
+.ui-dashboard .ui-profile__card > .ui-profile__aside { grid-area: aside; }
+
+.ui-dashboard .ui-profile__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-5) var(--ui-space-4);
+    border-radius: var(--ui-radius);
+    background-color: var(--ui-bg);
+    text-align: center;
+}
+
+.ui-dashboard .ui-profile__avatar {
+    width: 128px;
+    height: 128px;
+    border: 3px solid var(--ui-surface);
+    border-radius: 50%;
+    box-shadow: var(--ui-shadow);
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.ui-dashboard .ui-profile__avatar:hover {
+    border-color: var(--ui-accent);
+}
+
+.ui-dashboard .ui-profile__name {
+    margin: var(--ui-space-2) 0 0;
+    font-size: var(--ui-text-card-title);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-profile__meta,
+.ui-dashboard .ui-profile__hint {
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: var(--ui-text-small);
+    word-break: break-word;
+}
+
+.ui-dashboard .ui-profile__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--ui-primary-soft);
+    color: var(--ui-primary);
+    font-size: 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+    .ui-dashboard .ui-profile__card {
+        grid-template-columns: 1fr;
+        grid-template-areas: "aside" "title" "form";
+        row-gap: var(--ui-space-4);
+    }
+}

@@ -1,0 +1,60 @@
+/* Token thiết kế của dashboard nhân viên ("Navy y tế").
+   Mọi file trong css/dashboard/ chỉ dùng các biến này, không viết mã màu trực tiếp,
+   để đổi palette chỉ cần sửa ở đây. Áp dụng khi <body class="ui-dashboard">. */
+
+.ui-dashboard {
+    /* Màu thương hiệu */
+    --ui-navy-900: #0B1F3A;        /* nền sidebar */
+    --ui-navy-800: #12294A;        /* hover trong sidebar */
+    --ui-primary: #1D4E89;         /* nút chính, link, mục đang mở */
+    --ui-primary-hover: #163D6B;
+    --ui-primary-soft: #E8EFF8;    /* nền nhạt cho mục được chọn, badge */
+    --ui-accent: #0E8C9B;          /* nhấn nhỏ: vạch mục đang mở, viền focus (giữ liên hệ với logo teal) */
+
+    /* Màu trạng thái: chỉ dùng khi có ý nghĩa */
+    --ui-success: #1E9E6A;         /* bình thường, đã lưu */
+    --ui-success-soft: #E6F5EE;
+    --ui-warning: #D99A1E;         /* cần xem lại */
+    --ui-warning-soft: #FCF3E1;
+    --ui-danger: #C8402E;          /* lỗi, xoá */
+    --ui-danger-soft: #FBEAE7;
+    --ui-success-text: #14684A;    /* chữ trên nền *-soft, đủ tương phản */
+    --ui-warning-text: #8A5F0C;
+    --ui-danger-text: #8E2A1D;
+    --ui-focus-ring: rgba(14, 140, 155, 0.25);   /* --ui-accent, 25% */
+
+    /* Nền, chữ, viền */
+    --ui-bg: #F4F6FA;
+    --ui-surface: #FFFFFF;
+    --ui-border: #E3E8EF;
+    --ui-text: #1F2937;
+    --ui-muted: #6B7280;
+    --ui-on-dark: #E6ECF5;         /* chữ trên nền navy */
+    --ui-on-dark-muted: #9FB0C8;
+    --ui-overlay: rgba(11, 31, 58, 0.4);   /* lớp phủ sau ngăn kéo sidebar (navy-900, 40%) */
+
+    /* Chữ */
+    --ui-font: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+    --ui-text-page-title: 1.5rem;  /* 24px */
+    --ui-text-card-title: 1.125rem;/* 18px */
+    --ui-text-body: 0.9375rem;     /* 15px */
+    --ui-text-small: 0.8125rem;    /* 13px */
+
+    /* Khoảng cách, bo góc, bóng */
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-5: 24px;
+    --ui-space-6: 32px;
+    --ui-radius: 12px;
+    --ui-radius-sm: 8px;
+    --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+    --ui-shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.12);
+
+    /* Kích thước khung */
+    --ui-navbar-height: 64px;
+    --ui-sidebar-width: 240px;
+    --ui-sidebar-collapsed-width: 72px;
+    --ui-transition: 0.2s ease;
+}

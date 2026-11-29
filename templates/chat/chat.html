@@ -1,71 +1,14 @@
-<script>
-    let intervalIds = {};
-
-    function setLatestChatTime(patient_id, latest_chat, options=1) {
-        // Nếu có interval cũ, dừng nó
-        console.log(latest_chat)
-        if (intervalIds[patient_id]) {
-            clearInterval(intervalIds[patient_id]);
-        }
-
-        // Tạo một setInterval mới cho bệnh nhân này
-        intervalIds[patient_id] = setInterval(() => {
-            const now = Date.now();
-            const targetDate = new Date(`${latest_chat}`).getTime();
-            const vietnamOffset = 7 * 60 * 60 * 1000;
-            let targetDateVietnam = new Date(now + vietnamOffset);
-            if(options !== 1){
-                targetDateVietnam = now
-            }
-
-            const difference = targetDateVietnam - targetDate;
-            let timeDifference;
-            if (difference < 0) {
-                timeDifference = "--:--";
-            } else if (difference < 60000) {
-                //${Math.floor(difference / 1000)}
-                timeDifference = `a few seconds`;
-            } else if (difference < 3600000) {
-                timeDifference = `${Math.floor(difference / 60000)}min`;
-            } else if (difference < 86400000) {
-                timeDifference = `${Math.floor(difference / 3600000)}h`;
-            } else {
-                timeDifference = `${Math.floor(difference / 86400000)}day`;
-            }
-            $(`.${patient_id}`).html(timeDifference);
-        }, 1000);
-    }
-
-    function convertCreatedAt (created_at, opt=1) {
-        let dateObj = new Date()
-        if(opt === 1){
-            const inputDate = created_at+"";
-            dateObj = new Date(inputDate);
-        }
-
-        const options = {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-        };
-
-        const formattedDate = dateObj.toLocaleString('en-GB', {
-            ...options,
-            timeZone: 'Asia/Ho_Chi_Minh'
-        }).replace(',', '');
-        return formattedDate
-    }
-
-
-</script>
-<div class="chat p-5">
+<div class="chat ui-chat">
+    <div class="ui-page-header">
+        <div>
+            <h2 class="ui-page-title">Tin nhắn với bệnh nhân</h2>
+            <p class="ui-page-subtitle">Chọn một bệnh nhân ở cột trái để xem và trả lời tin nhắn.</p>
+        </div>
+    </div>
     <div class="chat-inner">
         <div class="chat-contact col-lg-4 col-md-4 col-sm-4">
             <div class="chat-contact__header">
-                <h4 class="mb-0">Chats</h4>
+                <h4 class="mb-0">Cuộc trò chuyện</h4>
             </div>
 
             <ul id="chat-contact__list" class="chat-contact__list pl-0">
@@ -85,7 +28,7 @@
                                 <p id="{{patient.patient_id}}-chat-time" class="mb-0 {{patient.patient_id}}">--:--</p>
                             </div>
                             <script>
-                                setLatestChatTime('{{patient.patient_id}}', '{{patient.latest_chat}}')
+                                setLatestChatTime({{ patient.patient_id|tojson }}, {{ patient.latest_chat|string|tojson }})
                             </script>
                         </div>
                     </li>
@@ -111,10 +54,11 @@
             </div>
             <div class="chat-text col-lg-12 col-md-12 col-sm-12">
                 <div class="chat-text__send position-relative">
-                    <input id="chat-text__inp" placeholder="Text message..." class="chat-text__inp" type="text">
-                    <div id="chat-text__icon-send" class="chat-text__icon-send position-absolute">
-                        <i class="fa-solid fa-location-arrow"></i>
-                    </div>
+                    <input id="chat-text__inp" placeholder="Nhập tin nhắn..." class="chat-text__inp" type="text">
+                    <button type="button" id="chat-text__icon-send" class="chat-text__icon-send position-absolute" title="Gửi tin nhắn">
+                        <i class="fa-solid fa-location-arrow" aria-hidden="true"></i>
+                        <span class="sr-only">Gửi tin nhắn</span>
+                    </button>
                 </div>
             </div>
             <input type="hidden" value="{{latest_chat[0].patient_id.patient_id}}" id="patient-content__id" >
@@ -122,169 +66,6 @@
         </div>
     </div>
 <script>
-    let patientID = "{{latest_chat[0].patient_id.patient_id}}"
-    let currentChatRequestId = '-1'
-    const adminSocket = io({ query: { user_type: 'admin' } });
-
-    window.onload = () => {
-
-        adminSocket.on('connect', () => {
-            let chatContainer = document.getElementById('chat-content__msg');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-            console.log('Server connected !');
-        })
-
-        adminSocket.on('disconnect', () => {
-            console.log('Server disconnected !');
-        })
-
-        adminSocket.on('private message from client', privateMessageFromClient);
-
-        adminSocket.on('load patient chat', loadPatientData);
-
-        adminSocket.on('load current admin chat', loadCurrentAdminChat)
-
-        $('#chat-text__inp').keydown(event => {
-            if (event.key === 'Enter'){
-                event.preventDefault();
-                enterMessage()
-            } else{
-                $('#chat-text__icon-send').click(() => {
-                    enterMessage()
-                })
-            }
-        })
-
-        $('#chat-contact__list').on('click', '.chat-contact__item', clickPatientContact)
-
-    }
-
-    const privateMessageFromClient = data => {
-        for (const patient of data.data) {
-            if (intervalIds[patient.patient_id]) {
-                clearInterval(intervalIds[patient.patient_id]);
-            }
-        }
-
-        const patient_data = data.data;
-
-        {#update sidebar#}
-        $('#chat-contact__list').html('');
-        let count = 0
-        for (const patient of patient_data) {
-            $('#chat-contact__list').append(`
-                <li class="chat-contact__item"
-                    data-patient_id='${patient.patient_id}'
-                    ${count === 0 ? `data-patient_request_id=${data.from}`: 'data-patient_request_id="-1"'}
-                    >
-                    <div class="chat-contact__item-img">
-                        <img src='${patient.img}' alt="">
-                    </div>
-                    <div class="ml-2">
-                        <h6>${patient.name}</h6>
-                        <div class="d-flex align-items-center">
-                            <p id="${patient.patient_id}-chat-content" class="mb-0 chat-contact__content">${patient.chat_content}</p>
-                            <i style="font-size: 2px" class="fa-solid fa-circle mr-1 ml-1 mb-0"></i>
-                            <p id="${patient.patient_id}-chat-time" class="mb-0 ${patient.patient_id}">--:--</p>
-                        </div>
-                    </div>
-                </li>
-            `);
-            // Gọi lại hàm setLatestChatTime cho mỗi bệnh nhân
-            console.log(patient.latest_chat)
-            setLatestChatTime(patient.patient_id, patient.latest_chat);
-            count++
-        }
-
-        if (patient_data[0].patient_id === patientID){
-            console.log(patient_data[0])
-            const created_at = convertCreatedAt('', 2)
-             $('#chat-content__text').append(`
-                <li class="chat-content__item" title="${created_at}">
-                    ${patient_data[0]['chat_content']}
-                </li>
-            `)
-            $('#patient-content__request-id').val(data.from+"")
-        }
-
-        let chatContainer = document.getElementById('chat-content__msg');
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-        //console.log(`Message from ${data.from}: ${data.message}`)
-    }
-
-    const loadPatientData = data => {
-        const patient_chats = data.patient_chats
-        const patient_request_id = data.patient_request_id
-        $('#chat-content__text').html('')
-        $('#chat-content__item-img').html(`
-            <img src="${patient_chats[0]?.patient_id?.img}" alt="">
-            <h6 class="mb-0 d-flex align-items-center">${patient_chats[0]?.patient_id?.name}</h6>
-        `)
-        for (const chat of patient_chats) {
-            const created_at = convertCreatedAt(chat['created_at'])
-            $('#chat-content__text').append(`
-                <li class="chat-content__item" title="${created_at}"
-                ${chat['user_id'] !== '' ? 'style="float:right; clear: right"': ''}
-                >
-                    ${chat['content']}
-                </li>
-            `)
-        }
-        $('#patient-content__id').val(patient_chats[0]?.patient_id?.patient_id)
-        $('#patient-content__request-id').val(patient_request_id)
-    }
-
-    const enterMessage = () => {
-        const patient_id = $('#patient-content__id').val()
-        const patient_request_id = $('#patient-content__request-id').val()
-        const chat_content = $('#chat-text__inp').val()
-        const user_info = JSON.parse(localStorage.getItem('user_info'))
-        const user_id = user_info.user_id
-        if(chat_content === '') return
-
-        let chatContainer = document.getElementById('chat-content__msg');
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-
-        adminSocket.emit('message to client', {
-            patient_id,
-            user_id,
-            patient_request_id,
-            chat_content
-        })
-
-        $('#chat-text__inp').val('')
-    }
-
-    const clickPatientContact = function () {
-        const patient_id = $(this).data('patient_id')
-        const patient_request_id = $(this).data('patient_request_id')
-        console.log({
-        patient_id, patient_request_id
-        })
-        currentChatRequestId = patient_request_id
-        patientID = patient_id
-        localStorage.setItem('currentChatPatient', patient_request_id)
-        adminSocket.emit('click patient chat', {
-            patient_id,
-            patient_request_id
-        })
-    }
-
-    const loadCurrentAdminChat = data => {
-        const newestChatByAdmin = data.data
-        const raw_data = data.raw_data
-        {#console.log(raw_data)#}
-        const created_at = convertCreatedAt('', 2)
-        $('#chat-content__text').append(`
-            <li class="chat-content__item" title="${created_at}" style="float:right; clear: right">
-                ${newestChatByAdmin['content']}
-            </li>
-        `)
-
-        $(`#${raw_data.patient_id}-chat-content`).html(raw_data.chat_content)
-        {#$(`#${patient_id}-chat-time`).html(chat_content)#}
-        setLatestChatTime(raw_data.patient_id, newestChatByAdmin.created_at, 2)
-    }
-
+    jsInChat();
 </script>
 </div>

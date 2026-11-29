@@ -1,0 +1,297 @@
+/* Component dùng chung của dashboard: card, nút, form, bảng, badge, tab, phân trang, modal.
+   Ánh xạ lên class Bootstrap 4 có sẵn trong template, nên các trang chưa làm lại vẫn đồng bộ màu.
+   Quy ước màu nút: chính = primary; phụ = viền primary; thành công = chỉ cho lưu/xác nhận; nguy hiểm = xoá. */
+
+/* ---------- Card ---------- */
+
+.ui-dashboard .card,
+.ui-dashboard .ui-card {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+}
+
+.ui-dashboard .ui-card {
+    padding: var(--ui-space-5);
+}
+
+.ui-dashboard .card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--ui-border);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-card__title {
+    margin: 0 0 var(--ui-space-4);
+    font-size: var(--ui-text-card-title);
+    font-weight: 600;
+}
+
+/* ---------- Nút ---------- */
+
+.ui-dashboard .btn {
+    border-radius: var(--ui-radius-sm);
+    font-weight: 500;
+    font-size: var(--ui-text-body);
+    padding: 8px 16px;
+}
+
+.ui-dashboard .btn:focus,
+.ui-dashboard .form-control:focus,
+.ui-dashboard .custom-select:focus {
+    box-shadow: 0 0 0 3px var(--ui-focus-ring);
+}
+
+/* btn-primary và btn-info (đang dùng lẫn cho cùng vai trò) cùng là nút chính */
+.ui-dashboard .btn-primary,
+.ui-dashboard .btn-info {
+    background-color: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: #fff;
+}
+
+.ui-dashboard .btn-primary:hover,
+.ui-dashboard .btn-info:hover,
+.ui-dashboard .btn-primary:not(:disabled):not(.disabled):active,
+.ui-dashboard .btn-info:not(:disabled):not(.disabled):active {
+    background-color: var(--ui-primary-hover);
+    border-color: var(--ui-primary-hover);
+}
+
+.ui-dashboard .btn-outline-primary,
+.ui-dashboard .btn-outline-info,
+.ui-dashboard .btn-secondary {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-primary);
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .btn-outline-primary:hover,
+.ui-dashboard .btn-outline-info:hover,
+.ui-dashboard .btn-secondary:hover {
+    background-color: var(--ui-primary-soft);
+    border-color: var(--ui-primary);
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .btn-success {
+    background-color: var(--ui-success);
+    border-color: var(--ui-success);
+}
+
+.ui-dashboard .btn-danger {
+    background-color: var(--ui-danger);
+    border-color: var(--ui-danger);
+}
+
+.ui-dashboard .btn-light {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-border);
+    color: var(--ui-text);
+}
+
+/* ---------- Form ---------- */
+
+.ui-dashboard .form-group > label:not(.form-check-label),
+.ui-dashboard .ui-label {
+    margin-bottom: var(--ui-space-1);
+    font-size: var(--ui-text-small);
+    font-weight: 500;
+    color: var(--ui-muted);
+}
+
+.ui-dashboard .form-control,
+.ui-dashboard .custom-select {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text);
+    font-size: var(--ui-text-body);
+}
+
+/* Chiều cao chuẩn chỉ cho ô một dòng; giữ nguyên textarea, select nhiều dòng và cỡ sm/lg của Bootstrap */
+.ui-dashboard input.form-control:not(.form-control-sm):not(.form-control-lg),
+.ui-dashboard select.form-control:not([multiple]):not([size]):not(.form-control-sm):not(.form-control-lg),
+.ui-dashboard .custom-select:not([multiple]):not([size]) {
+    height: 42px;
+}
+
+.ui-dashboard .form-control:focus,
+.ui-dashboard .custom-select:focus {
+    border-color: var(--ui-accent);
+}
+
+/* ---------- Bảng ---------- */
+
+.ui-dashboard .table {
+    margin-bottom: 0;
+    color: var(--ui-text);
+    background-color: var(--ui-surface);
+}
+
+.ui-dashboard .table thead th {
+    border-top: 0;
+    border-bottom: 1px solid var(--ui-border);
+    background-color: var(--ui-bg);
+    color: var(--ui-muted);
+    font-size: var(--ui-text-small);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.ui-dashboard .table td,
+.ui-dashboard .table th {
+    border-color: var(--ui-border);
+    vertical-align: middle;
+}
+
+.ui-dashboard .table tbody tr:hover {
+    background-color: var(--ui-primary-soft);
+}
+
+/* ---------- Badge ---------- */
+
+.ui-dashboard .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: var(--ui-text-small);
+}
+
+.ui-dashboard .badge-success { background-color: var(--ui-success-soft); color: var(--ui-success-text); }
+.ui-dashboard .badge-warning { background-color: var(--ui-warning-soft); color: var(--ui-warning-text); }
+.ui-dashboard .badge-danger  { background-color: var(--ui-danger-soft);  color: var(--ui-danger-text); }
+.ui-dashboard .badge-primary,
+.ui-dashboard .badge-info    { background-color: var(--ui-primary-soft); color: var(--ui-primary); }
+
+/* ---------- Tab và pill ---------- */
+
+.ui-dashboard .nav-tabs {
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.ui-dashboard .nav-tabs .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--ui-muted);
+    font-weight: 500;
+}
+
+.ui-dashboard .nav-tabs .nav-link.active {
+    border-bottom-color: var(--ui-primary);
+    background-color: transparent;
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .nav-pills .nav-link {
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-muted);
+    font-weight: 500;
+}
+
+.ui-dashboard .nav-pills .nav-link.active {
+    background-color: var(--ui-primary);
+    color: #fff;
+}
+
+/* ---------- Phân trang ---------- */
+
+.ui-dashboard .pagination .page-link {
+    margin: 0 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-primary);
+}
+
+.ui-dashboard .pagination .page-item.active .page-link {
+    background-color: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: #fff;
+}
+
+/* ---------- Modal ---------- */
+
+/* base.css hạ .modal xuống z-index 999, thấp hơn navbar (1030) và sidebar (1020) đang cố định: đưa lại lên trên */
+.ui-dashboard .modal {
+    z-index: 1050;
+}
+
+.ui-dashboard .modal-content {
+    border: 0;
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-lg);
+}
+
+.ui-dashboard .modal-header,
+.ui-dashboard .modal-footer {
+    border-color: var(--ui-border);
+}
+
+.ui-dashboard .modal-title {
+    font-weight: 600;
+}
+
+/* ---------- Thông báo kết quả (alert) ---------- */
+
+.ui-dashboard .alert {
+    border: 0;
+    border-left: 4px solid currentColor;
+    border-radius: var(--ui-radius-sm);
+}
+
+.ui-dashboard .alert-success { background-color: var(--ui-success-soft); color: var(--ui-success-text); }
+.ui-dashboard .alert-warning { background-color: var(--ui-warning-soft); color: var(--ui-warning-text); }
+.ui-dashboard .alert-danger  { background-color: var(--ui-danger-soft);  color: var(--ui-danger-text); }
+.ui-dashboard .alert-info,
+.ui-dashboard .alert-light   { background-color: var(--ui-primary-soft); color: var(--ui-primary); }
+
+/* ---------- Người (avatar + tên) và phân trang ---------- */
+
+.ui-dashboard .ui-person {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+}
+
+.ui-dashboard .ui-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ui-dashboard .ui-pagination {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--ui-space-4);
+}
+
+.ui-dashboard .ui-pagination .pagination {
+    margin-bottom: 0;
+}
+
+/* ---------- Lưới cột của form trong thẻ ----------
+   Các template dùng .form-group.col-* bên trong <form class="d-flex flex-wrap">: bù gutter để ô nhập
+   thẳng mép với tiêu đề thẻ thay vì thụt thêm một lớp. */
+
+.ui-dashboard .ui-card form.d-flex {
+    margin-left: -8px;
+    margin-right: -8px;
+}
+
+.ui-dashboard .ui-card form.d-flex > [class*="col-"] {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .ui-dashboard .ui-card {
+        padding: var(--ui-space-4);
+    }
+
+    .ui-dashboard .modal-dialog {
+        margin: var(--ui-space-2) !important;
+        margin-top: 80px !important;   /* chừa navbar cố định */
+    }
+}
