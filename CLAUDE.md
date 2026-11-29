@@ -113,7 +113,7 @@ Known quirks to be aware of rather than copy:
 
 ### Chat
 
-`events/chat.py` registers the SocketIO handlers. Staff connect with `?user_type=admin` and join `admin_room`; patients emit `user_login` with their `PID`, and Redis stores `PID → socket sid` so staff replies can be routed to the right socket (Redis is used for nothing else). Messages persist to the `chat` collection through `ChatMiddleware → ChatController → ChatService → ChatModel`. Client sides are `templates/chat/chat.html` + `static/js/pages/chat.js` (staff) and `templates/home/home.html` (patient, inline script).
+`events/chat.py` registers the SocketIO handlers. Staff connect with `?user_type=admin` and join `admin_room` — only with a logged-in session (`is_staff()`; the connection is refused otherwise, and staff events emit `error`; the sender `user_id` comes from the session); patients emit `user_login` with their `PID`, and Redis stores `PID → socket sid` so staff replies can be routed to the right socket (Redis is used for nothing else). Messages persist to the `chat` collection through `ChatMiddleware → ChatController → ChatService → ChatModel`. Payloads sent to patients go through `ChatService.patient_view()` (content, created_at, user_id only). `SocketIO(app, json=flask.json)` so datetime fields serialize. Verified by `tests_local/test_chat_socket.py`. Client sides are `templates/chat/chat.html` + `static/js/pages/chat.js` (staff) and `templates/home/home.html` (patient, inline script).
 
 ## Knowledge base
 

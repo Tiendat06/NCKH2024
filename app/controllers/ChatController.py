@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import render_template, redirect, session
 from app.services.ChatService import ChatService
 
 class ChatController:
@@ -7,6 +7,9 @@ class ChatController:
 
     # [GET] /chat
     def index(self):
+        # Trang của nhân viên: lịch sử chat của mọi bệnh nhân, như /user/profile
+        if 'account' not in session:
+            return redirect('/')
         data = self.chatService.index()
         return render_template("index.html", content='index', page='chat',
                                patients_data=data['patients_data'], latest_chat=data['latest_chat'])

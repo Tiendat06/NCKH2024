@@ -11,6 +11,7 @@ from flask_mail import Mail, Message
 from itsdangerous import URLSafeTimedSerializer
 from events import events
 from flask_socketio import SocketIO
+from flask import json as flask_json
 
 # import streamlit as st
 load_dotenv()
@@ -49,7 +50,8 @@ os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
 # db = DataBaseUtils()
 app = Flask(__name__)
 
-socketio = SocketIO(app)
+# json=flask.json: payload chat có datetime (patient.date_created), json chuẩn của Python không serialize được
+socketio = SocketIO(app, json=flask_json)
 
 ssl = SSLify(app)
 CORS(app)
