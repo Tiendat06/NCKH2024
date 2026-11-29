@@ -91,12 +91,17 @@
 }
 
 .ui-dashboard .ui-chat .chat-text__inp {
+    padding-right: 52px;   /* chừa chỗ cho nút gửi đặt chồng ở mép phải */
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-sm);
 }
 
 .ui-dashboard .ui-chat .chat-text__icon-send {
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
     color: var(--ui-primary);
+    cursor: pointer;
 }
 
 /* Màn hẹp: danh sách cuộc trò chuyện ở trên (thấp, tự cuộn), khung chat ở dưới */

@@ -1,10 +1,6 @@
 /* Trang Phân tích X-quang (templates/xray/xray.html + fragment change_range.html).
    Bố cục: ảnh phim ở giữa là trọng tâm, cột phải là kết quả, hàng nút ở dưới. */
 
-.ui-dashboard .ui-xray {
-    max-width: 1400px;
-}
-
 /* ---------- Tab Chẩn đoán / Phân vùng cơ quan ---------- */
 
 .ui-dashboard .ui-xray__tabs {
@@ -147,6 +143,23 @@
 @media (max-width: 767.98px) {
     .ui-dashboard .ui-xray__panel {
         padding: var(--ui-space-3);
+    }
+
+    /* nhãn thanh trượt nằm trên một dòng riêng, thanh trượt + giá trị ở dòng dưới */
+    .ui-dashboard .ui-xray__slider {
+        flex-wrap: wrap;
+    }
+
+    .ui-dashboard .ui-xray__slider .ui-label {
+        flex: 0 0 100%;
+    }
+
+    .ui-dashboard .ui-xray__tabs .nav-link {
+        padding: 8px 12px;
+    }
+
+    .ui-dashboard .ui-xray__actions .btn {
+        flex: 1 1 auto;
     }
 
     .ui-dashboard .ui-xray__film,

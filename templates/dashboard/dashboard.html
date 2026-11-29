@@ -30,4 +30,35 @@
         </a>
         {% endfor %}
     </div>
+
+    {#- Mô tả đúng luồng đang chạy (app/services/XrayService.py), không có số liệu -#}
+    <div class="ui-card ui-home__flow">
+        <h3 class="ui-card__title">Cách hệ thống phân tích một ảnh X-quang</h3>
+        <ol class="ui-home__steps">
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">1</span>
+                <div>
+                    <p class="ui-home__step-title">Sàng lọc</p>
+                    <p class="ui-home__step-text">Mô hình EfficientNet-B2 đánh giá ảnh có dấu hiệu bất thường hay không.
+                        Ảnh được kết luận bình thường sẽ dừng ở bước này.</p>
+                </div>
+            </li>
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">2</span>
+                <div>
+                    <p class="ui-home__step-title">Khoanh vùng</p>
+                    <p class="ui-home__step-text">Với ảnh nghi bất thường, mô hình YOLO26 khoanh vùng và gọi tên 14 loại tổn thương.
+                        Thanh trượt "Ngưỡng tin cậy" quyết định vùng nào được hiển thị.</p>
+                </div>
+            </li>
+            <li class="ui-home__step">
+                <span class="ui-home__step-number">3</span>
+                <div>
+                    <p class="ui-home__step-title">Bác sĩ xác nhận</p>
+                    <p class="ui-home__step-text">Bác sĩ xem lại, chỉnh khung và ghi chú nếu cần, rồi lưu kết quả vào hồ sơ khám
+                        của bệnh nhân. Kết quả AI chỉ để tham khảo.</p>
+                </div>
+            </li>
+        </ol>
+    </div>
 </section>

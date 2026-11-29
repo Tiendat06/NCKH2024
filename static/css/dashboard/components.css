@@ -270,3 +270,28 @@
 .ui-dashboard .ui-pagination .pagination {
     margin-bottom: 0;
 }
+
+/* ---------- Lưới cột của form trong thẻ ----------
+   Các template dùng .form-group.col-* bên trong <form class="d-flex flex-wrap">: bù gutter để ô nhập
+   thẳng mép với tiêu đề thẻ thay vì thụt thêm một lớp. */
+
+.ui-dashboard .ui-card form.d-flex {
+    margin-left: -8px;
+    margin-right: -8px;
+}
+
+.ui-dashboard .ui-card form.d-flex > [class*="col-"] {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .ui-dashboard .ui-card {
+        padding: var(--ui-space-4);
+    }
+
+    .ui-dashboard .modal-dialog {
+        margin: var(--ui-space-2) !important;
+        margin-top: 80px !important;   /* chừa navbar cố định */
+    }
+}

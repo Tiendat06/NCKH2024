@@ -4,7 +4,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--ui-space-5);
-    max-width: 1200px;
 }
 
 /* ---------- Thẻ chào ---------- */
@@ -44,7 +43,7 @@
 
 .ui-dashboard .ui-home__shortcuts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: var(--ui-space-4);
 }
 
@@ -83,6 +82,48 @@
 }
 
 .ui-dashboard .ui-shortcut__text {
+    color: var(--ui-muted);
+    font-size: var(--ui-text-small);
+}
+
+/* ---------- Quy trình phân tích (3 bước, xếp ngang trên màn rộng) ---------- */
+
+.ui-dashboard .ui-home__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--ui-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ui-dashboard .ui-home__step {
+    display: flex;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-4);
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--ui-bg);
+}
+
+.ui-dashboard .ui-home__step-number {
+    display: flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--ui-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-home__step-title {
+    margin: 0 0 var(--ui-space-1);
+    font-weight: 600;
+}
+
+.ui-dashboard .ui-home__step-text {
+    margin: 0;
     color: var(--ui-muted);
     font-size: var(--ui-text-small);
 }

@@ -23,14 +23,19 @@
     </ul>
     <div class="tab-content" id="pills-tabContent">
         <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-            <div class="user-profile__info ui-card">
+            <div class="user-profile__info ui-card ui-profile__card">
                 <div class="user-profile__title">
                     <h3 class="ui-card__title">Thông tin cá nhân</h3>
                 </div>
-                <label for="fileInput">
-                    <img id="profile-img" class="ui-profile__avatar" title="Bấm để đổi ảnh đại diện"
-                        src="{{user._img_profile}}" alt="" srcset="">
-                </label>
+                <div class="ui-profile__aside">
+                    <label for="fileInput" class="mb-0">
+                        <img id="profile-img" class="ui-profile__avatar" title="Bấm để đổi ảnh đại diện"
+                            src="{{user._img_profile}}" alt="Ảnh đại diện" srcset="">
+                    </label>
+                    <p class="ui-profile__name">{{ user._name }}</p>
+                    <p class="ui-profile__meta">{{ user_email }}</p>
+                    <p class="ui-profile__hint"><i class="fa-solid fa-camera" aria-hidden="true"></i> Bấm vào ảnh để đổi ảnh đại diện</p>
+                </div>
 
                 <input type="file" name="fileImg" id="fileInput" style="display: none;" accept="image/*"
                     onchange="handleUploadImgInProfile()">
@@ -92,7 +97,11 @@
             </div>
         </div>
         <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-            <div class="user-profile__info ui-card">
+            <div class="user-profile__info ui-card ui-profile__card">
+                <div class="ui-profile__aside">
+                    <span class="ui-profile__icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                    <p class="ui-profile__hint">Mật khẩu mới cần nhập hai lần giống nhau. Sau khi đổi, lần đăng nhập sau dùng mật khẩu mới.</p>
+                </div>
                 <div class="user-profile__title mb-3">
                     <h3 class="ui-card__title">Đổi mật khẩu</h3>
                 </div>

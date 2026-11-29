@@ -349,3 +349,23 @@ body.ui-dashboard {
     margin: var(--ui-space-1) 0 0;
     color: var(--ui-muted);
 }
+
+/* ---------- Điện thoại (< 576px): bớt khoảng trống để nội dung dùng hết bề ngang ---------- */
+
+@media (max-width: 575.98px) {
+    .ui-dashboard .content {
+        padding: var(--ui-space-3);
+    }
+
+    .ui-dashboard .ui-page-header {
+        margin-bottom: var(--ui-space-4);
+    }
+
+    .ui-dashboard .ui-page-title {
+        font-size: 1.25rem;
+    }
+
+    .ui-dashboard .ui-page-header .btn {
+        width: 100%;
+    }
+}
