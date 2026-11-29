@@ -53,7 +53,7 @@ function jsInUserProfile() {
         contentType: false,
         data: formData,
         success: function (response) {
-          $("#error_editing_user").html(response);
+          $("#error_editing_user").text(response);
           $("#error_editing_user_outer").removeClass("d-none");
         },
         error: function (error) {
@@ -85,7 +85,7 @@ function jsInUserProfile() {
         contentType: false,
         data: formData,
         success: function (response) {
-          $("#error_change_pwd_user").html(response);
+          $("#error_change_pwd_user").text(response);
           $("#error_change_pwd_user_outer").removeClass("d-none");
         },
         error: function (error) {

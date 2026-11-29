@@ -28,7 +28,7 @@
                                 <p id="{{patient.patient_id}}-chat-time" class="mb-0 {{patient.patient_id}}">--:--</p>
                             </div>
                             <script>
-                                setLatestChatTime('{{patient.patient_id}}', '{{patient.latest_chat}}')
+                                setLatestChatTime({{ patient.patient_id|tojson }}, {{ patient.latest_chat|string|tojson }})
                             </script>
                         </div>
                     </li>
@@ -55,9 +55,10 @@
             <div class="chat-text col-lg-12 col-md-12 col-sm-12">
                 <div class="chat-text__send position-relative">
                     <input id="chat-text__inp" placeholder="Nhập tin nhắn..." class="chat-text__inp" type="text">
-                    <div id="chat-text__icon-send" class="chat-text__icon-send position-absolute">
-                        <i class="fa-solid fa-location-arrow"></i>
-                    </div>
+                    <button type="button" id="chat-text__icon-send" class="chat-text__icon-send position-absolute" title="Gửi tin nhắn">
+                        <i class="fa-solid fa-location-arrow" aria-hidden="true"></i>
+                        <span class="sr-only">Gửi tin nhắn</span>
+                    </button>
                 </div>
             </div>
             <input type="hidden" value="{{latest_chat[0].patient_id.patient_id}}" id="patient-content__id" >

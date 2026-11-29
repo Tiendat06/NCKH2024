@@ -34,7 +34,7 @@ function setLatestChatTime(patient_id, latest_chat, options=1) {
         } else {
             timeDifference = `${Math.floor(difference / 86400000)} ngày`;
         }
-        $(`.${patient_id}`).html(timeDifference);
+        $(`.${CSS.escape(patient_id)}`).text(timeDifference);
     }, 1000);
 }
 
@@ -86,16 +86,23 @@ function jsInChat() {
 
         adminSocket.on('load current admin chat', loadCurrentAdminChat)
 
+        // Server từ chối (phiên đăng nhập hết hạn) hoặc báo lỗi (bệnh nhân không tồn tại): báo cho nhân viên
+        const showChatError = (message) => {
+            if (window.toastr) toastr.error(message);
+            else console.log(message);
+        };
+        adminSocket.on('error', (data) => showChatError((data && data.message) || 'Không gửi được tin nhắn'));
+        adminSocket.on('connect_error', () => showChatError('Không kết nối được chat. Hãy đăng nhập lại.'));
+
+        // Enter trong ô nhập hoặc bấm nút gửi đều gửi tin. Gắn mỗi handler đúng một lần
+        // (trước đây nút gửi được gắn thêm ở mỗi lần gõ phím nên một lần bấm gửi đi nhiều tin).
         $('#chat-text__inp').keydown(event => {
             if (event.key === 'Enter'){
                 event.preventDefault();
                 enterMessage()
-            } else{
-                $('#chat-text__icon-send').click(() => {
-                    enterMessage()
-                })
             }
         })
+        $('#chat-text__icon-send').off('click.chat').on('click.chat', enterMessage)
 
         $('#chat-contact__list').on('click', '.chat-contact__item', clickPatientContact)
 
@@ -115,18 +122,18 @@ function jsInChat() {
         for (const patient of patient_data) {
             $('#chat-contact__list').append(`
                 <li class="chat-contact__item"
-                    data-patient_id='${patient.patient_id}'
-                    ${count === 0 ? `data-patient_request_id=${data.from}`: 'data-patient_request_id="-1"'}
+                    data-patient_id="${escapeHtml(patient.patient_id)}"
+                    data-patient_request_id="${escapeHtml(count === 0 ? data.from : '-1')}"
                     >
                     <div class="chat-contact__item-img">
-                        <img src='${patient.img}' alt="">
+                        <img src="${escapeHtml(patient.img)}" alt="">
                     </div>
                     <div class="ml-2">
-                        <h6>${patient.name}</h6>
+                        <h6>${escapeHtml(patient.name)}</h6>
                         <div class="d-flex align-items-center">
-                            <p id="${patient.patient_id}-chat-content" class="mb-0 chat-contact__content">${patient.chat_content}</p>
+                            <p id="${escapeHtml(patient.patient_id)}-chat-content" class="mb-0 chat-contact__content">${escapeHtml(patient.chat_content)}</p>
                             <i style="font-size: 2px" class="fa-solid fa-circle mr-1 ml-1 mb-0"></i>
-                            <p id="${patient.patient_id}-chat-time" class="mb-0 ${patient.patient_id}">--:--</p>
+                            <p id="${escapeHtml(patient.patient_id)}-chat-time" class="mb-0 ${escapeHtml(patient.patient_id)}">--:--</p>
                         </div>
                     </div>
                 </li>
@@ -141,8 +148,8 @@ function jsInChat() {
             console.log(patient_data[0])
             const created_at = convertCreatedAt('', 2)
              $('#chat-content__text').append(`
-                <li class="chat-content__item" title="${created_at}">
-                    ${patient_data[0]['chat_content']}
+                <li class="chat-content__item" title="${escapeHtml(created_at)}">
+                    ${escapeHtml(patient_data[0]['chat_content'])}
                 </li>
             `)
             $('#patient-content__request-id').val(data.from+"")
@@ -158,16 +165,16 @@ function jsInChat() {
         const patient_request_id = data.patient_request_id
         $('#chat-content__text').html('')
         $('#chat-content__item-img').html(`
-            <img src="${patient_chats[0]?.patient_id?.img}" alt="">
-            <h6 class="mb-0 d-flex align-items-center">${patient_chats[0]?.patient_id?.name}</h6>
+            <img src="${escapeHtml(patient_chats[0]?.patient_id?.img)}" alt="">
+            <h6 class="mb-0 d-flex align-items-center">${escapeHtml(patient_chats[0]?.patient_id?.name)}</h6>
         `)
         for (const chat of patient_chats) {
             const created_at = convertCreatedAt(chat['created_at'])
             $('#chat-content__text').append(`
-                <li class="chat-content__item" title="${created_at}"
+                <li class="chat-content__item" title="${escapeHtml(created_at)}"
                 ${chat['user_id'] !== '' ? 'style="float:right; clear: right"': ''}
                 >
-                    ${chat['content']}
+                    ${escapeHtml(chat['content'])}
                 </li>
             `)
         }
@@ -216,12 +223,12 @@ function jsInChat() {
         const raw_data = data.raw_data
         const created_at = convertCreatedAt('', 2)
         $('#chat-content__text').append(`
-            <li class="chat-content__item" title="${created_at}" style="float:right; clear: right">
-                ${newestChatByAdmin['content']}
+            <li class="chat-content__item" title="${escapeHtml(created_at)}" style="float:right; clear: right">
+                ${escapeHtml(newestChatByAdmin['content'])}
             </li>
         `)
 
-        $(`#${raw_data.patient_id}-chat-content`).html(raw_data.chat_content)
+        $(document.getElementById(raw_data.patient_id + '-chat-content')).text(raw_data.chat_content)
         setLatestChatTime(raw_data.patient_id, newestChatByAdmin.created_at, 2)
     }
 }

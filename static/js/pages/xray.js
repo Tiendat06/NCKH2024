@@ -52,22 +52,35 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
     var downloadBtn = document.getElementById("downloading");
     var undoBtn = document.getElementById("btn-undo-xray");
     var redoBtn = document.getElementById("btn-redo-xray");
+    // Nút chỉnh khung / tải xuống chỉ render khi đã có ảnh kết quả: chưa có thì không có gì để gắn
+    if (!editBtn || !downloadBtn) return;
+
+    // Trạng thái vẽ gắn với chính phần tử canvas: hàm này chạy lại sau mỗi AJAX nhưng vẫn dùng lại khung đã vẽ.
+    // Chỉ khi gặp canvas mới (fragment change_range.html thay canvas) mới khởi tạo và đặt kích thước
+    // (đặt width/height sẽ xoá hình trên canvas).
+    var state = canvas.__drawState;
+    if (!state) {
+      state = canvas.__drawState = {
+        boundingBoxes: [], hashMapData: [], hashMapNote: [],
+        redoStackBB: [], redoStackHM: [], redoStackNote: [],
+        currentBox: null, isDownloading: false,
+      };
+      canvas.width = 330;
+      canvas.height = 330;
+    }
     var isClickOnBoundingBox = false;
-    var redoStackBB = [];
-    var redoStackHM = [];
-    var redoStackNote = [];
-    var currentBox = null;
-    var boundingBoxes = [];
-    var hashMapData = [];
-    var hashMapNote = [];
+    var redoStackBB = state.redoStackBB;
+    var redoStackHM = state.redoStackHM;
+    var redoStackNote = state.redoStackNote;
+    var boundingBoxes = state.boundingBoxes;
+    var hashMapData = state.hashMapData;
+    var hashMapNote = state.hashMapNote;
 
     var isDrawing = false;
     var startX, startY, endX, endY;
-    canvas.width = 330;
-    canvas.height = 330;
 
     // Sự kiện khi nhấn nút "Edit"
-    editBtn.addEventListener("click", function (e) {
+    bindLatest(editBtn, "click", function (e) {
       // var imgSplit = image.src.split('?')
       // image.src = imgSplit[0];
       // console.log("split:"+image.src);
@@ -130,7 +143,7 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
     }
 
 
-    canvas.addEventListener("mousedown", function (e) {
+    bindLatest(canvas, "mousedown", function (e) {
       if (!isClickOnBoundingBox) {
         isDrawing = true;
         startX = e.offsetX;
@@ -140,7 +153,7 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       }
     });
 
-    canvas.addEventListener("mousemove", function (e) {
+    bindLatest(canvas, "mousemove", function (e) {
       if (isDrawing) {
         var currentX = e.offsetX;
         var currentY = e.offsetY;
@@ -188,12 +201,12 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       }
     });
 
-    canvas.addEventListener("mouseup", function () {
+    bindLatest(canvas, "mouseup", function () {
       isDrawing = false;
       // isDownloadOk = true;
       endX = event.offsetX;
       endY = event.offsetY;
-      currentBox = { startX: startX, startY: startY, endX: endX, endY: endY }; // Lưu bounding box đang được vẽ vào biến tạm thời
+      state.currentBox = { startX: startX, startY: startY, endX: endX, endY: endY }; // Lưu bounding box đang được vẽ vào biến tạm thời
       //$("#selectOptionModal").modal("show"); // Hiển thị modal
 
       isClickOnBoundingBox = false;
@@ -204,7 +217,7 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       modal.setAttribute("aria-hidden", "false");
     });
 
-    undoBtn.addEventListener("click", function () {
+    bindLatest(undoBtn, "click", function () {
       if (boundingBoxes.length != 0 && hashMapData.length != 0) {
         var itemBB = boundingBoxes.pop();
         redoStackBB.push(itemBB);
@@ -220,7 +233,7 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       }
     });
 
-    redoBtn.addEventListener("click", function () {
+    bindLatest(redoBtn, "click", function () {
       if (redoStackBB.length != 0 && redoStackHM.length != 0) {
         isDrawing = false;
         boundingBoxes.push(redoStackBB.pop());
@@ -241,14 +254,14 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
           "<div style='cursor: pointer' class='text-light xray-predict__item w-100 mb-2'>" +
           "<div class='xray-predict__title d-flex flex-wrap mb-2'>" +
           "<p class='mb-0 w-75 text-left text-secondary'>" +
-          item + ' (' + hashMapNote[indexNote] + ')' +
+          escapeHtml(item) + ' (' + escapeHtml(hashMapNote[indexNote]) + ')' +
           "</p>" +
           "<div class='w-25 text-right'>" +
           "<input type='hidden' class='delete-doctor-predict' value='" +
-          item +
+          escapeHtml(item) +
           "' />" +
           "<i onclick='onClickItem(event)' id='" +
-          item +
+          escapeHtml(item) +
           "' style='font-size: 18px' class='doctor-predict-icon fa-solid fa-pen-to-square text-right text-danger'></i>" +
           "</div>" +
           "</div>" +
@@ -264,13 +277,16 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
     }
 
     // Sự kiện khi nhấn nút "Save" trong modal
-    document.getElementById("saveOption").addEventListener("click", function () {
+    bindLatest(document.getElementById("saveOption"), "click", function () {
       var selectedOption = document.getElementById("options").value;
       var noteOption = document.getElementById("note-id").value;
       // console.log("Selected option:", selectedOption);
 
+      // Canvas vừa được thay (AJAX) trong lúc modal đang mở: không còn khung nào để gắn nhãn
+      if (!state.currentBox) return;
+
       // Lưu thông tin đã chọn vào bounding box đang được vẽ
-      currentBox.option = selectedOption;
+      state.currentBox.option = selectedOption;
 
       // Đóng modal
       var modal = document.getElementById("selectOptionModal");
@@ -289,14 +305,14 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
 
       // Vẽ nền đỏ cho văn bản
       ctx.fillStyle = "red";
-      ctx.fillRect(currentBox.startX, currentBox.startY - 13, textWidth, textHeight);
+      ctx.fillRect(state.currentBox.startX, state.currentBox.startY - 13, textWidth, textHeight);
 
       // Vẽ văn bản trắng lên trên
       ctx.fillStyle = "white";
-      ctx.fillText(selectedOption, currentBox.startX, currentBox.startY - 13);
+      ctx.fillText(selectedOption, state.currentBox.startX, state.currentBox.startY - 13);
 
       // Lưu bounding box vào mảng boundingBoxes
-      boundingBoxes.push(currentBox);
+      boundingBoxes.push(state.currentBox);
 
       // Thêm phần tử vào Map
       hashMapData.push(selectedOption);
@@ -307,9 +323,9 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       writeDataToFront(hashMapData, hashMapNote);
     });
 
-    document.getElementById("closeModal").addEventListener("click", function () {
+    bindLatest(document.getElementById("closeModal"), "click", function () {
       // Xóa bounding box tạm thời
-      currentBox = null;
+      state.currentBox = null;
 
       // Đóng modal
       var modal = document.getElementById("selectOptionModal");
@@ -354,15 +370,14 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
     });
 
 
-    var isDownloading = false;
     // Sự kiện khi nhấn nút "Download"
-    downloadBtn.addEventListener("click", async function () {
+    bindLatest(downloadBtn, "click", async function () {
       var count = 0;
-      if (isDownloading) {
+      if (state.isDownloading) {
         // alert("Vui lòng đợi 5 giây rồi thử lại")
         return;
       }
-      isDownloading = await true;
+      state.isDownloading = await true;
       // Lấy reference đến canvas và context
       if (boundingBoxes.length != 0 && hashMapData.length != 0) {
         var imageUrl = document.getElementById("img_link_download").src;
@@ -402,7 +417,7 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
       redrawCanvas();
 
       setTimeout(async function () {
-        isDownloading = await false;
+        state.isDownloading = await false;
         isDrawing = false;
       }, 15000);
     });
@@ -411,60 +426,52 @@ function sumUpManualBoundingBoxAndDownloadInXray() {
 
 function jsAjaxChangRangeInXray() {
   $(document).ready(function () {
-    // abort previous request
-    // let currentRequest;
-    // Locking
-    let isLocked = false;
-    $("#myRange").on("input", function () {
-      // if(currentRequest){
-      //   currentRequest.abort();
-      // }
-      if (isLocked) return
-      var formData = new FormData();
-
-      isLocked = true;
-      // $('#overlay').removeClass('d-none');
-      let img_link = $("#img_link_predict").val();
-      let range = $("#myRange").val();
-      $("#rangeValue").text(range);
-      formData.append("img_link", img_link);
-      formData.append("range", range);
-      //   console.log(img_link);
-      //   console.log(range);
-
-      currentRequest = $.ajax({
-        url: "/xray/ajax/changeRange",
-        type: "POST",
-
-        processData: false,
-        contentType: false,
-        data: formData,
-        complete: function () {
-          isLocked = false;
-          // $('#overlay').addClass('d-none');
-
-        }
-      })
-        .done((response) => {
-          $("#xray-general__predict").html(response);
-          // success: function(response) {
-          // },
-          // error: function(error) {
-          //     console.log(error);
-          // }
-          // sumUpManualBoundingBoxAndDownloadInXray()
-        })
-        .fail((error) => {
-          console.log(error);
-        });
+    $("#myRange").off("input.xray").on("input.xray", function () {
+      var slider = this;
+      $("#rangeValue").text(slider.value);   // nhãn luôn theo vị trí thanh trượt
+      // Đang chờ request: ghi nhớ là còn thay đổi, request xong sẽ gửi giá trị cuối.
+      // Cờ gắn với phần tử nên không bị reset khi hàm này chạy lại sau AJAX.
+      if (slider.__rangeBusy) {
+        slider.__rangePending = true;
+        return;
+      }
+      sendChangeRange(slider);
     });
   });
+}
+
+// Gửi ngưỡng hiện tại của thanh trượt; trong lúc chờ chỉ có 1 request chạy.
+function sendChangeRange(slider) {
+  slider.__rangeBusy = true;
+  slider.__rangePending = false;
+
+  var formData = new FormData();
+  formData.append("img_link", $("#img_link_predict").val());
+  formData.append("range", slider.value);
+
+  $.ajax({
+    url: "/xray/ajax/changeRange",
+    type: "POST",
+    processData: false,
+    contentType: false,
+    data: formData,
+    complete: function () {
+      slider.__rangeBusy = false;
+      if (slider.__rangePending) sendChangeRange(slider);
+    }
+  })
+    .done((response) => {
+      $("#xray-general__predict").html(response);
+    })
+    .fail((error) => {
+      console.log(error);
+    });
 }
 
 function jsInXray() {
   //   check
   $(document).ready(function () {
-    $("#checking").click(function () {
+    $("#checking").off("click.xray").on("click.xray", function () {
       $("#form").submit();
     });
   });
@@ -492,7 +499,7 @@ function jsInXray() {
 
   // add record
   $(document).ready(function () {
-    $("#btn_add-record").click(function () {
+    $("#btn_add-record").off("click.xray").on("click.xray", function () {
       var name = $("#full_name_add").val();
       var PID = $("#number_add").val();
       var age = $("#age_add").val();
@@ -520,7 +527,7 @@ function jsInXray() {
         }),
         success: function (response) {
           $("#error_adding_record_outer").removeClass("d-none");
-          $("#error_adding_record").html(response);
+          $("#error_adding_record").text(response);
         },
         error: function (err) {
           console.log(err);
@@ -531,7 +538,7 @@ function jsInXray() {
 
   // open-img
   $(document).ready(function () {
-    $("#xray-img__small").click(function () {
+    $("#xray-img__small").off("click.xray").on("click.xray", function () {
       // var imgUrl = $(this).attr('src');
       var imgUrl = document.getElementById("xray-img__small").src;
       $("#xray-img--show").attr("src", imgUrl);
@@ -553,7 +560,7 @@ function jsInXray() {
   $(document).ready(function () {
     var selectedOptions = [];
     let isLocked = false;
-    $('#btn__body-target--submit').click(function () {
+    $('#btn__body-target--submit').off("click.xray").on("click.xray", function () {
       $('#overlay__show-body').removeClass('d-none');
       if (isLocked) return
 
@@ -594,14 +601,21 @@ function jsInXray() {
   // upload ratio
   $(document).ready(function () {
     let isLocked = false;
-    $('#btn__upload-ratio').click(function () {
+    $('#btn__upload-ratio').off("click.xray").on("click.xray", function () {
       // console.log('hi world');
       $('#overlay__show-body').removeClass('d-none');
       if (isLocked) return
 
       isLocked = true;
 
-      var img = document.getElementById("upload-ratio");
+      // input riêng của modal (tab "Tỉ lệ tim – lồng ngực"); #upload-ratio là của tab Phân vùng cơ quan
+      var img = document.getElementById("upload-ratio-modal");
+      if (!img.files[0]) {
+        $('#overlay__show-body').addClass('d-none');
+        isLocked = false;
+        alert("Hãy bấm \"Tải ảnh lên\" trong hộp thoại này để chọn ảnh X-quang trước.");
+        return;
+      }
 
       var formData = new FormData();
       // console.log(img.files[0]);
@@ -640,7 +654,7 @@ function jsInXray() {
 //   upload contours
   $(document).ready(function () {
       let isLocked = false;
-      $('#btn__upload-contours').click(function (){
+      $('#btn__upload-contours').off("click.xray").on("click.xray", function (){
           $('#overlay__show-body').removeClass('d-none');
 
           var formData = new FormData();
@@ -676,7 +690,7 @@ function jsInXray() {
 
 
   $(document).ready(function (){
-    $('#btn-submit__body-target').click(function (){
+    $('#btn-submit__body-target').off("click.xray").on("click.xray", function (){
       let selectedBodyOptions = [];
       let selectedFunctionOptions = [];
       let img_url = document.getElementById('body-target__img').src;

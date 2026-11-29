@@ -32,3 +32,26 @@ function getCookie(cookieName) {
   }
   return "";
 }
+
+// Đổi các ký tự đặc biệt của HTML thành entity, để chuỗi do người dùng gõ (tin nhắn, tên, ghi chú…) hiện ra
+// đúng như chữ khi ghép vào HTML, thay vì được trình duyệt hiểu thành thẻ hay script (chống XSS).
+// Dùng cho mọi giá trị động đặt vào template literal / chuỗi HTML, kể cả trong thuộc tính (src, id, title, data-*).
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Gắn handler cho phần tử DOM, thay handler đã gắn trước đó bằng hàm này (cùng sự kiện) thay vì cộng thêm.
+// Dùng cho các hàm init được gọi lại sau mỗi request AJAX ($(document).ajaxComplete).
+function bindLatest(element, eventName, handler) {
+  if (!element) return;
+  var bound = element.__latestHandlers || (element.__latestHandlers = {});
+  if (bound[eventName]) element.removeEventListener(eventName, bound[eventName]);
+  bound[eventName] = handler;
+  element.addEventListener(eventName, handler);
+}

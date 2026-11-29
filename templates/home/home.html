@@ -605,26 +605,25 @@
                         socket.emit('user_login', {'PID': PID});
 
                         $('#error_login_patient_outer').removeClass('d-none').addClass('alert-success')
-                        $('#error_login_patient').html(data.msg);
+                        $('#error_login_patient').text(data.msg);
                     } else{
                         $('#error_login_patient_outer').removeClass('d-none').addClass('alert-danger')
-                        $('#error_login_patient').html(data.msg);
+                        $('#error_login_patient').text(data.msg);
                     }
                 })
                 .catch(err => console.error(err))
 
         })
 
+        // Enter trong ô nhập hoặc bấm nút gửi đều gửi tin; mỗi handler gắn đúng một lần
+        // (trước đây nút gửi được gắn thêm ở mỗi lần gõ phím).
         $('#home-chat__inp').keydown(event => {
             if(event.key === 'Enter'){
                 event.preventDefault();
                 enterMessage()
-            } else{
-                $('#floating-chat__icon-send').click(() => {
-                    enterMessage()
-                })
             }
         })
+        $('#floating-chat__icon-send').off('click.chat').on('click.chat', enterMessage)
     }
 
     const messageFromAdmin = data => {
@@ -632,8 +631,8 @@
         const message = data.message
         let created_at = convertCreatedAt(chat.created_at)
         $('#floating-chat__content-text').append(`
-            <li class="floating-chat__content-item" title="${created_at}">
-                ${message}
+            <li class="floating-chat__content-item" title="${escapeHtml(created_at)}">
+                ${escapeHtml(message)}
             </li>
         `)
         let chatContainer = document.getElementById('floating-chat__content');
@@ -647,9 +646,9 @@
         for (const chat of patient_chats) {
             let created_at = convertCreatedAt(chat.created_at)
             $('#floating-chat__content-text').append(`
-                <li class="floating-chat__content-item" title="${created_at}"
+                <li class="floating-chat__content-item" title="${escapeHtml(created_at)}"
                     ${chat.user_id === '' ? 'style="float: right; clear: both"': ''}>
-                    ${chat.content}
+                    ${escapeHtml(chat.content)}
                 </li>
             `)
         }
@@ -663,8 +662,8 @@
         if(msg === '') return
         const created_at = convertCreatedAt('', opt=2)
         $('#floating-chat__content-text').append(`
-            <li class="floating-chat__content-item" style="float: right; clear: right" title="${created_at}">
-                ${msg}
+            <li class="floating-chat__content-item" style="float: right; clear: right" title="${escapeHtml(created_at)}">
+                ${escapeHtml(msg)}
             </li>
         `)
 

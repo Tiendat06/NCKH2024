@@ -23,7 +23,7 @@ function ajaxInUserManagement() {
           phone: phone_add,
         }),
         success: function (response) {
-          $("#error_adding_user").html(response);
+          $("#error_adding_user").text(response);
           $("#error_adding_user_outer").removeClass("d-none");
           //console.log(response);
           //alert(response.message);
@@ -114,7 +114,7 @@ function ajaxInUserManagement() {
           img: img,
         }),
         success: function (response) {
-          $("#error_editing_user").html(response);
+          $("#error_editing_user").text(response);
           $("#error_editing_user_outer").removeClass("d-none");
         },
         error: function (error) {
@@ -136,15 +136,15 @@ function ajaxInUserManagement() {
       var img_profile = $(this).data("img");
 
       // alert(userId)
-      $("#full_name_edit").attr("value", name);
+      $("#full_name_edit").val(name);
       $("#gender_edit").val(gender);
-      $("#email_edit").attr("value", email);
+      $("#email_edit").val(email);
       $("#dob_edit").val(dob);
       $("#phone_edit").val(phone);
-      $("#tmp_email").attr("value", email);
-      $("#user_id").attr("value", user_id);
-      $("#acc_id").attr("value", acc_id);
-      $("#img_edit").attr("value", img_profile);
+      $("#tmp_email").val(email);
+      $("#user_id").val(user_id);
+      $("#acc_id").val(acc_id);
+      $("#img_edit").val(img_profile);
     });
   });
 
@@ -153,10 +153,10 @@ function ajaxInUserManagement() {
       var id = $(this).data("id");
       var name = $(this).data("name");
 
-      $("#userIdDelete").attr("value", id);
-      $("#userNameDelete").attr("value", name);
+      $("#userIdDelete").val(id);
+      $("#userNameDelete").val(name);
 
-      $("#userIdDelete-para").html("Bạn chắc chắn muốn xoá " + name + " ?");
+      $("#userIdDelete-para").text("Bạn chắc chắn muốn xoá " + name + " ?");
     });
   });
 
@@ -173,7 +173,7 @@ function ajaxInUserManagement() {
           id: id,
         }),
         success: function (response) {
-          $("#error_delete_user").html(response);
+          $("#error_delete_user").text(response);
           $("#error_delete_user_outer").removeClass("d-none");
         },
         error: function (error) {

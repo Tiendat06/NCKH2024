@@ -4,14 +4,14 @@
 function jsInPatient() {
   // delete
   $(document).ready(function () {
-    $(".btn-show-details-delete").on("click", function () {
+    $(".btn-show-details-delete").off("click.patient").on("click.patient", function () {
       var id = $(this).data("id");
       var name = $(this).data("name");
 
-      $("#patientIdDelete").attr("value", id);
-      $("#patientNameDelete").attr("value", name);
+      $("#patientIdDelete").val(id);
+      $("#patientNameDelete").val(name);
 
-      $("#patientIdDelete-para").html("Bạn chắc chắn muốn xoá " + name + " ?");
+      $("#patientIdDelete-para").text("Bạn chắc chắn muốn xoá " + name + " ?");
     });
   });
 
@@ -39,7 +39,7 @@ function jsInPatient() {
 
   // show details record
   $(document).ready(function () {
-    $(".btn-show-details-medical-record").click(function () {
+    $(".btn-show-details-medical-record").off("click.patient").on("click.patient", function () {
       var patient_id = $(this).data("patient_id");
       // console.log(patient_id);
       var name = $(this).data("name");
@@ -65,7 +65,7 @@ function jsInPatient() {
 
   // show img of record
   $(document).ready(function () {
-    $(".btn-show-details-xray-img").click(function () {
+    $(".btn-show-details-xray-img").off("click.patient").on("click.patient", function () {
       var m_rec_id = $(this).data("m_rec_id");
       var img_before = $(this).data("img_before");
       var img_last = $(this).data("img_last");
@@ -84,7 +84,7 @@ function jsInPatient() {
 
   // edit
   $(document).ready(function () {
-    $(".btn-show-details").on("click", function () {
+    $(".btn-show-details").off("click.patient").on("click.patient", function () {
       var patient_id = $(this).data("patient_id");
       var name = $(this).data("name");
       var age = $(this).data("age");
@@ -97,22 +97,22 @@ function jsInPatient() {
       var dob = $(this).data("dob");
       var email = $(this).data("email");
 
-      $("#patient_id").attr("value", patient_id);
-      $("#full_name_edit").attr("value", name);
-      $("#age_edit").attr("value", age);
+      $("#patient_id").val(patient_id);
+      $("#full_name_edit").val(name);
+      $("#age_edit").val(age);
       $("#phone_edit").val(phone);
-      $("#PID_edit").attr("value", PID);
+      $("#PID_edit").val(PID);
       $("#gender_edit").val(gender);
-      $("#address_edit").attr("value", address);
+      $("#address_edit").val(address);
       $("#dob_edit").val(dob);
-      $("#email_edit").attr("value", email);
-      $("#date_created_edit").attr("value", date_created);
-      // $("#img_edit").attr("value", img_profile);
+      $("#email_edit").val(email);
+      $("#date_created_edit").val(date_created);
+      // $("#img_edit").val(img_profile);
     });
   });
 
   $(document).ready(function () {
-    $("#btn_edit").click(function () {
+    $("#btn_edit").off("click.patient").on("click.patient", function () {
       let patient_id = $("#patient_id").val();
       let name_edit = $("#full_name_edit").val();
       let age_edit = $("#age_edit").val();
@@ -141,7 +141,7 @@ function jsInPatient() {
           date_created: date_created,
         }),
         success: function (response) {
-          $("#error_editing_user").html(response);
+          $("#error_editing_user").text(response);
           $("#error_editing_user_outer").removeClass("d-none");
         },
         error: function (error) {

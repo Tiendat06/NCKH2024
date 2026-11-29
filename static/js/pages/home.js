@@ -4,7 +4,7 @@
 function jsInHome() {
   // show medical record in details by PID
   $(document).ready(function () {
-    $(".btn-show-details-medical-record").click(function () {
+    $(".btn-show-details-medical-record").off("click.home").on("click.home", function () {
       var Pid = $("#pid").val();
       console.log(Pid);
       if (Pid != undefined || Pid != '') {
@@ -30,7 +30,7 @@ function jsInHome() {
 
   // show img of record
   $(document).ready(function () {
-    $(".btn-show-details-xray-img").click(function () {
+    $(".btn-show-details-xray-img").off("click.home").on("click.home", function () {
       var m_rec_id = $(this).data("m_rec_id");
       var img_before = $(this).data("img_before");
       var img_last = $(this).data("img_last");
