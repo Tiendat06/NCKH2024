@@ -44,3 +44,12 @@
 .ui-dashboard .overlay {
     z-index: 1060;
 }
+
+/* Vòng xoay trong lớp phủ: thẻ .loader còn mang class col-lg-12 / col-md-12 / col-sm-12.
+   Bootstrap 4 cho các class đó flex: 0 0 100% nên vòng bị kéo hết chiều ngang (thành elip / thanh dẹt);
+   eduport (Bootstrap 5) trước đây dùng flex: 0 0 auto nên width: 100px inline vẫn giữ được hình tròn. */
+.ui-dashboard .overlay .loader {
+    flex: 0 0 auto;
+    max-width: none;
+    padding: 0;
+}
